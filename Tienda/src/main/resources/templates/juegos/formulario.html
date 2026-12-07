@@ -7,7 +7,7 @@
     <nav th:replace="~{layout/layout :: navbar}"></nav>
     <main class="store-container management-main management-main--wide">
         <a th:href="@{/admin/dashboard}" class="form-back">← Volver al panel</a>
-        <section class="management-card" aria-labelledby="form-title">
+        <section class="management-card card" aria-labelledby="form-title">
             <header class="management-heading">
                 <span class="management-mark" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24"
                         fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
@@ -24,7 +24,7 @@
             <form class="management-form"
                 th:action="${editando} ? @{/juegos/editar/{id}(id=${juegoId})} : @{/juegos/nuevo}"
                 th:object="${juegoDto}" method="post">
-                <div class="form-feedback" th:if="${#fields.hasAnyErrors()}" role="alert" tabindex="-1">
+                <div class="form-feedback alert" th:if="${#fields.hasAnyErrors()}" role="alert" tabindex="-1">
                     <strong>Revisa los campos indicados.</strong><span>Completa o corrige la información antes de
                         guardar.</span>
                 </div>
@@ -33,28 +33,27 @@
                     <legend><span aria-hidden="true">01</span> Información del juego</legend>
                     <div class="form-group">
                         <label for="titulo">Título <span class="required-mark" aria-hidden="true">*</span></label>
-                        <input type="text" id="titulo" class="auth-input" th:field="*{titulo}"
+                        <input type="text" id="titulo" class="auth-input form-control" th:field="*{titulo}"
                             placeholder="Ej. Elden Ring" required maxlength="150" aria-describedby="titulo-error"
-                            th:attr="aria-invalid=${#fields.hasErrors('titulo')}">
-                        <span class="field-error" id="titulo-error" th:errors="*{titulo}"></span>
+                            th:classappend="${#fields.hasErrors('titulo')} ? 'is-invalid'" th:attr="aria-invalid=${#fields.hasErrors('titulo')}">
+                        <span class="field-error invalid-feedback" id="titulo-error" th:errors="*{titulo}"></span>
                     </div>
                     <div class="form-group">
                         <label for="descripcion">Descripción <span class="required-mark"
                                 aria-hidden="true">*</span></label>
-                        <textarea id="descripcion" class="auth-input" th:field="*{descripcion}" rows="4"
+                        <textarea id="descripcion" class="auth-input form-control" th:field="*{descripcion}" rows="4"
                             placeholder="Cuenta de qué trata el juego y qué lo hace especial…" required
                             aria-describedby="descripcion-error"
-                            th:attr="aria-invalid=${#fields.hasErrors('descripcion')}"></textarea>
-                        <span class="field-error" id="descripcion-error" th:errors="*{descripcion}"></span>
+                            th:classappend="${#fields.hasErrors('descripcion')} ? 'is-invalid'" th:attr="aria-invalid=${#fields.hasErrors('descripcion')}"></textarea>
+                        <span class="field-error invalid-feedback" id="descripcion-error" th:errors="*{descripcion}"></span>
                     </div>
                     <div class="form-group">
                         <label for="imagenUrl">URL de la portada <span class="optional-mark">Opcional</span></label>
-                        <input type="text" id="imagenUrl" class="auth-input" th:field="*{imagenUrl}"
+                        <input type="text" inputmode="url" id="imagenUrl" class="auth-input form-control" th:field="*{imagenUrl}"
                             placeholder="https://…" maxlength="255" aria-describedby="imagen-help imagen-error"
-                            th:attr="aria-invalid=${#fields.hasErrors('imagenUrl')}">
-                        <p class="form-help" id="imagen-help">Pega el enlace de una imagen. Si no hay portada
-                            disponible, se mostrará una de respaldo.</p>
-                        <span class="field-error" id="imagen-error" th:errors="*{imagenUrl}"></span>
+                            th:classappend="${#fields.hasErrors('imagenUrl')} ? 'is-invalid'" th:attr="aria-invalid=${#fields.hasErrors('imagenUrl')}">
+                        <p class="form-help" id="imagen-help">Indica una URL de imagen o la ruta de una portada del catálogo.</p>
+                        <span class="field-error invalid-feedback" id="imagen-error" th:errors="*{imagenUrl}"></span>
                     </div>
                 </fieldset>
                 <fieldset class="form-section">
@@ -63,20 +62,20 @@
                         <div class="form-group">
                             <label for="precio">Precio (S/) <span class="required-mark"
                                     aria-hidden="true">*</span></label>
-                            <input type="number" id="precio" class="auth-input" th:field="*{precio}" step="0.01" min="0"
+                            <input type="number" id="precio" class="auth-input form-control" th:field="*{precio}" step="0.01" min="0"
                                 max="99999999.99" placeholder="0.00" required
                                 aria-describedby="precio-help precio-error"
-                                th:attr="aria-invalid=${#fields.hasErrors('precio')}">
+                                th:classappend="${#fields.hasErrors('precio')} ? 'is-invalid'" th:attr="aria-invalid=${#fields.hasErrors('precio')}">
                             <p class="form-help" id="precio-help">Importe en soles, con hasta 2 decimales.</p>
-                            <span class="field-error" id="precio-error" th:errors="*{precio}"></span>
+                            <span class="field-error invalid-feedback" id="precio-error" th:errors="*{precio}"></span>
                         </div>
                         <div class="form-group">
                             <label for="stock">Stock <span class="required-mark" aria-hidden="true">*</span></label>
-                            <input type="number" id="stock" class="auth-input" th:field="*{stock}" min="0" step="1"
+                            <input type="number" id="stock" class="auth-input form-control" th:field="*{stock}" min="0" step="1"
                                 placeholder="0" required aria-describedby="stock-help stock-error"
-                                th:attr="aria-invalid=${#fields.hasErrors('stock')}">
+                                th:classappend="${#fields.hasErrors('stock')} ? 'is-invalid'" th:attr="aria-invalid=${#fields.hasErrors('stock')}">
                             <p class="form-help" id="stock-help">Unidades disponibles. Usa 0 si está agotado.</p>
-                            <span class="field-error" id="stock-error" th:errors="*{stock}"></span>
+                            <span class="field-error invalid-feedback" id="stock-error" th:errors="*{stock}"></span>
                         </div>
                     </div>
                 </fieldset>
@@ -86,29 +85,29 @@
                         <div class="form-group">
                             <label for="fechaLanzamiento">Fecha de lanzamiento <span class="required-mark"
                                     aria-hidden="true">*</span></label>
-                            <input type="date" id="fechaLanzamiento" class="auth-input" th:field="*{fechaLanzamiento}"
+                            <input type="date" id="fechaLanzamiento" class="auth-input form-control" th:field="*{fechaLanzamiento}"
                                 required aria-describedby="fecha-error"
-                                th:attr="aria-invalid=${#fields.hasErrors('fechaLanzamiento')}">
-                            <span class="field-error" id="fecha-error" th:errors="*{fechaLanzamiento}"></span>
+                                th:classappend="${#fields.hasErrors('fechaLanzamiento')} ? 'is-invalid'" th:attr="aria-invalid=${#fields.hasErrors('fechaLanzamiento')}">
+                            <span class="field-error invalid-feedback" id="fecha-error" th:errors="*{fechaLanzamiento}"></span>
                         </div>
                         <div class="form-group">
-                            <label for="plataformaId">Plataforma <span class="required-mark"
+                            <label for="plataformaIds">Plataformas <span class="required-mark"
                                     aria-hidden="true">*</span></label>
-                            <select id="plataformaId" class="auth-input" th:field="*{plataformaId}" required
-                                aria-describedby="plataforma-error"
-                                th:attr="aria-invalid=${#fields.hasErrors('plataformaId')}">
-                                <option value="">Selecciona una plataforma</option>
+                            <select id="plataformaIds" class="auth-input form-select" th:field="*{plataformaIds}" multiple size="3" required
+                                aria-describedby="plataforma-ayuda plataforma-error"
+                                th:classappend="${#fields.hasErrors('plataformaIds')} ? 'is-invalid'" th:attr="aria-invalid=${#fields.hasErrors('plataformaIds')}">
                                 <option th:each="plataforma : ${plataformas}" th:value="${plataforma.id}"
                                     th:text="${plataforma.nombre}"></option>
                             </select>
-                            <span class="field-error" id="plataforma-error" th:errors="*{plataformaId}"></span>
+                            <p class="form-help" id="plataforma-ayuda">Usa Ctrl o ⌘ para seleccionar varias plataformas.</p>
+                            <span class="field-error invalid-feedback" id="plataforma-error" th:errors="*{plataformaIds}"></span>
                         </div>
                     </div>
                     <fieldset class="category-fieldset" aria-describedby="categorias-help categorias-error"
                         th:attr="aria-invalid=${#fields.hasErrors('categoriaIds')}">
                         <legend>Categorías <span class="required-mark" aria-hidden="true">*</span></legend>
                         <p class="form-help" id="categorias-help">Selecciona una o varias categorías.</p>
-                        <div class="category-options">
+                        <div class="category-options d-grid">
                             <label class="category-choice" th:each="categoria : ${categorias}">
                                 <input type="checkbox" th:field="*{categoriaIds}" th:value="${categoria.id}">
                                 <span th:text="${categoria.nombre}">Categoría</span>
@@ -117,12 +116,12 @@
                         <p class="form-help" th:if="${#lists.isEmpty(categorias)}">Aún no hay categorías. <a
                                 th:href="@{/admin/categorias/nueva}">Crea una categoría</a> antes de registrar el juego.
                         </p>
-                        <span class="field-error" id="categorias-error" th:errors="*{categoriaIds}"></span>
+                        <span class="field-error invalid-feedback" id="categorias-error" th:errors="*{categoriaIds}"></span>
                     </fieldset>
                 </fieldset>
                 <div class="form-actions">
-                    <a th:href="@{/juegos}" class="btn-cancel">Cancelar</a>
-                    <button type="submit" class="auth-btn"
+                    <a th:href="@{/juegos}" class="btn-cancel btn">Cancelar</a>
+                    <button type="submit" class="auth-btn btn"
                         th:text="${editando} ? 'Guardar cambios' : 'Registrar juego'">Guardar</button>
                 </div>
             </form>

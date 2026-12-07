@@ -11,6 +11,8 @@ import com.proyecto.tienda.model.Rol;
 import com.proyecto.tienda.model.Usuario;
 import com.proyecto.tienda.repository.RolRepository;
 import com.proyecto.tienda.repository.UsuarioRepository;
+import com.proyecto.tienda.repository.TokenRecuperacionRepository;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -19,7 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.access.AccessDeniedException;
 
 @Service
 @Validated
@@ -33,6 +35,9 @@ public class UsuarioService {
 
     @Autowired
     private PasswordEncoder passwordEncoder;
+
+    @Autowired
+    private TokenRecuperacionRepository tokensRecuperacion;
 
     @Transactional
     public void registrarUsuario(@Valid UsuarioRegistroDTO dto) {
@@ -80,12 +85,13 @@ public class UsuarioService {
                 .orElseThrow(() -> new RecursoNoEncontradoException("El usuario solicitado no existe."));
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Usuario actualizarUsuarioAdmin(Long id, @Valid UsuarioAdminFormDTO dto) {
+        Long actorId = bloquearAdministracion();
         String nombre = dto.getNombre();
         String email = dto.getEmail();
         Long rolId = dto.getRolId();
-        Usuario usuario = obtenerUsuarioPorId(id);
+        Usuario usuario = bloquearUsuario(id);
 
         // Validar si el correo nuevo ya lo usa otra persona distinta
         usuarioRepository.findByEmail(email).ifPresent(u -> {
@@ -97,8 +103,7 @@ public class UsuarioService {
         Rol rolNuevo = rolRepository.findById(rolId)
                 .orElseThrow(() -> new CampoInvalidoException("rolId", "Selecciona un rol válido."));
 
-        String correoActual = obtenerCorreoUsuarioAutenticado();
-        boolean esElMismoUsuario = usuario.getEmail().strip().equalsIgnoreCase(correoActual);
+        boolean esElMismoUsuario = id.equals(actorId);
         boolean eraAdmin = usuario.getRol().getNombre().equals("ADMIN");
         boolean seraAdmin = rolNuevo.getNombre().equals("ADMIN");
 
@@ -116,19 +121,23 @@ public class UsuarioService {
         }
 
         usuario.setNombre(nombre);
+        if (!usuario.getEmail().equalsIgnoreCase(email)) tokensRecuperacion.deleteById(id);
         usuario.setEmail(email);
+        if (!rolNuevo.getId().equals(usuario.getRol().getId())) {
+            usuario.setVersionSesion(usuario.getVersionSesion() + 1);
+        }
         usuario.setRol(rolNuevo);
 
         return usuarioRepository.saveAndFlush(usuario);
     }
 
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void eliminarUsuario(Long id) {
-        Usuario usuario = obtenerUsuarioPorId(id);
+        Long actorId = bloquearAdministracion();
+        Usuario usuario = bloquearUsuario(id);
 
         // GUARDA 1: Evitar auto-eliminación
-        String correoActual = obtenerCorreoUsuarioAutenticado();
-        if (usuario.getEmail().strip().equalsIgnoreCase(correoActual)) {
+        if (id.equals(actorId)) {
             throw new IllegalStateException("Seguridad: No puedes eliminar tu propia cuenta.");
         }
 
@@ -145,12 +154,22 @@ public class UsuarioService {
         usuarioRepository.flush();
     }
 
-    // Método auxiliar para saber quién está interactuando con el sistema
-    private String obtenerCorreoUsuarioAutenticado() {
-        Object principal = SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        if (principal instanceof UserDetails) {
-            return ((UserDetails) principal).getUsername();
+    private Usuario bloquearUsuario(Long id) {
+        return usuarioRepository.bloquearPorId(id)
+                .orElseThrow(() -> new RecursoNoEncontradoException("El usuario solicitado no existe."));
+    }
+
+    private Long bloquearAdministracion() {
+        rolRepository.bloquearRolAdministrador()
+                .orElseThrow(() -> new IllegalStateException("El rol administrador no está configurado."));
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !(authentication.getPrincipal() instanceof CustomUserDetails principal)) {
+            throw new AccessDeniedException("Se requiere una sesión de administrador.");
         }
-        return principal.toString();
+        boolean administradorVigente = usuarioRepository.bloquearPorId(principal.getId())
+                .filter(usuario -> usuario.getRol().getNombre().equals("ADMIN"))
+                .filter(usuario -> usuario.getVersionSesion() == principal.getVersionSesion()).isPresent();
+        if (!administradorVigente) throw new AccessDeniedException("La sesión de administrador ya no está vigente.");
+        return principal.getId();
     }
 }

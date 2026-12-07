@@ -2,7 +2,6 @@ package com.proyecto.tienda.controller;
 
 import com.proyecto.tienda.dto.CategoriaFormDTO;
 import com.proyecto.tienda.exception.CampoInvalidoException;
-import com.proyecto.tienda.repository.CategoriaRepository;
 import com.proyecto.tienda.service.CategoriaService;
 import jakarta.validation.Valid;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -15,16 +14,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequestMapping("/admin/categorias")
 public class CategoriaController {
-    private final CategoriaRepository categorias;
     private final CategoriaService servicio;
-    public CategoriaController(CategoriaRepository categorias, CategoriaService servicio) {
-        this.categorias = categorias;
+    public CategoriaController(CategoriaService servicio) {
         this.servicio = servicio;
     }
 
     @GetMapping
     public String listar(Model model) {
-        model.addAttribute("categorias", categorias.findAll());
+        model.addAttribute("categorias", servicio.listar());
         return "admin/categorias/lista";
     }
 

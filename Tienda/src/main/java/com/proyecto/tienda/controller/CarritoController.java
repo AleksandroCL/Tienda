@@ -1,6 +1,7 @@
 package com.proyecto.tienda.controller;
 
 import com.proyecto.tienda.service.CarritoService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -10,98 +11,60 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequestMapping("/carrito")
 public class CarritoController {
+    private static final String REDIRECT_CARRITO = "redirect:/carrito";
+    private final CarritoService carrito;
 
-    private final CarritoService carritoService;
-
-    public CarritoController(CarritoService carritoService) {
-        this.carritoService = carritoService;
+    public CarritoController(CarritoService carrito) {
+        this.carrito = carrito;
     }
 
-    /**
-     * Mostrar carrito.
-     */
     @GetMapping
-    public String verCarrito(HttpSession session, Model model) {
-        model.addAttribute("items", carritoService.obtenerItems(session));
-        model.addAttribute("total", carritoService.calcularTotal(session));
-        model.addAttribute("cantidadTotal", carritoService.obtenerCantidadTotal(session));
-
-        // AGREGAR ESTA LÍNEA (la vista carrito.html la necesita):
-        model.addAttribute("cantidadProductos", carritoService.obtenerItems(session).size());
-
-        // Asegúrate de que la ruta apunte correctamente a donde guardaste carrito.html
+    public String ver(HttpServletRequest request, Model model) {
+        var resumen = carrito.resumen(request.getSession(false));
+        model.addAttribute("items", resumen.items());
+        model.addAttribute("total", resumen.total());
+        model.addAttribute("cantidadTotal", resumen.unidades());
+        model.addAttribute("cantidadCarrito", resumen.unidades());
+        model.addAttribute("cantidadProductos", resumen.items().size());
+        model.addAttribute("carritoAjustado", resumen.ajustado());
         return "carrito/carrito";
     }
 
-    /**
-     * Agregar juego al carrito.
-     */
     @PostMapping("/agregar/{id}")
-    public String agregar(
-            @PathVariable Long id,
-            HttpSession session,
-            RedirectAttributes redirectAttributes) {
-
+    public String agregar(@PathVariable Long id, HttpSession session, RedirectAttributes redirect) {
         try {
-            carritoService.agregar(id, session);
+            carrito.agregar(id, session);
         } catch (IllegalStateException e) {
-            // Capturamos la validación de stock y enviamos el mensaje a la vista
-            redirectAttributes.addFlashAttribute("errorStock", e.getMessage());
+            redirect.addFlashAttribute("errorStock", e.getMessage());
         }
-
-        return "redirect:/carrito";
+        return REDIRECT_CARRITO;
     }
 
-    /**
-     * Aumentar cantidad.
-     */
     @PostMapping("/aumentar/{id}")
-    public String aumentar(
-            @PathVariable Long id,
-            HttpSession session,
-            RedirectAttributes redirectAttributes) {
-
+    public String aumentar(@PathVariable Long id, HttpSession session, RedirectAttributes redirect) {
         try {
-            carritoService.aumentar(id, session);
+            carrito.aumentar(id, session);
         } catch (IllegalStateException e) {
-            // Capturamos el límite de stock máximo
-            redirectAttributes.addFlashAttribute("errorStock", e.getMessage());
+            redirect.addFlashAttribute("errorStock", e.getMessage());
         }
-
-        return "redirect:/carrito";
+        return REDIRECT_CARRITO;
     }
 
-    /**
-     * Disminuir cantidad.
-     */
     @PostMapping("/disminuir/{id}")
-    public String disminuir(
-            @PathVariable Long id,
-            HttpSession session) {
-
-        carritoService.disminuir(id, session);
-        return "redirect:/carrito";
+    public String disminuir(@PathVariable Long id, HttpSession session) {
+        carrito.disminuir(id, session);
+        return REDIRECT_CARRITO;
     }
 
-    /**
-     * Eliminar producto.
-     */
     @PostMapping("/eliminar/{id}")
-    public String eliminar(
-            @PathVariable Long id,
-            HttpSession session) {
-
-        carritoService.eliminar(id, session);
-        return "redirect:/carrito";
+    public String eliminar(@PathVariable Long id, HttpSession session) {
+        carrito.eliminar(id, session);
+        return REDIRECT_CARRITO;
     }
 
-    /**
-     * Vaciar carrito.
-     */
     @PostMapping("/vaciar")
     public String vaciar(HttpSession session) {
-
-        carritoService.vaciar(session);
-        return "redirect:/carrito";
+        carrito.vaciar(session);
+        return REDIRECT_CARRITO;
     }
 }

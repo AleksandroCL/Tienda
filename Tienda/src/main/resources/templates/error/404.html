@@ -14,9 +14,9 @@
             No encontramos lo que buscabas. Puede que el enlace esté roto o que el juego ya no exista.
         </p>
         <div class="error-actions">
-            <a th:href="@{/juegos}" class="store-button">Volver al catálogo</a>
+            <a th:href="@{/juegos}" class="store-button btn">Volver al catálogo</a>
             <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}"
-                class="store-button store-button--secondary">Ir al panel</a>
+                class="store-button btn store-button--secondary">Ir al panel</a>
         </div>
     </main>
 

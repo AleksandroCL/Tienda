@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head th:replace="~{layout/layout :: head('GAME HUB - Mi carrito')}"></head>
 
@@ -25,6 +25,12 @@
             </a>
         </div>
 
+
+        <p th:if="${errorCompra}" class="alert-error alert" role="alert" th:text="${errorCompra}"></p>
+        <p th:if="${errorStock}" class="alert-error alert" role="alert" th:text="${errorStock}"></p>
+        <p th:if="${carritoAjustado}" class="form-notice alert" role="status">
+            El carrito se actualizó según la disponibilidad de los juegos.
+        </p>
 
         <!-- CARRITO VACÍO -->
         <div class="carrito-vacio" th:if="${items == null or #lists.isEmpty(items)}">
@@ -97,9 +103,8 @@
                     <!-- IMAGEN -->
                     <div class="carrito-item-imagen">
 
-                        <img th:src="${item.imagenUrl != null
-                                ? item.imagenUrl
-                                : '/img/placeholder-juego.png'}" th:alt="${item.titulo}">
+                        <img th:src="${#strings.isEmpty(item.imagenUrl)} ? @{/img/placeholder-juego.svg} : ${item.imagenUrl}"
+                            th:data-fallback="@{/img/placeholder-juego.svg}" th:alt="${item.titulo}">
 
                     </div>
 
@@ -243,15 +248,9 @@
 
                     </div>
 
-                    <button type="button" class="btn-finalizar" disabled>
-
-                        Finalizar compra
-
-                    </button>
-
-                    <p class="resumen-nota">
-                        El proceso de compra estará disponible próximamente.
-                    </p>
+                    <form method="post" th:action="@{/pedidos/revisar}">
+                        <button type="submit" class="btn-finalizar">Finalizar compra</button>
+                    </form>
 
                 </div>
 
@@ -266,7 +265,6 @@
     <footer th:replace="~{layout/layout :: footer}"></footer>
 
 
-    <script th:src="@{/js/background.js}"></script>
 
 </body>
 

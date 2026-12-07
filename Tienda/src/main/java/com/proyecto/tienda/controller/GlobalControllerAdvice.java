@@ -1,21 +1,22 @@
 package com.proyecto.tienda.controller;
 
 import com.proyecto.tienda.service.CarritoService;
-import jakarta.servlet.http.HttpSession;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
-@ControllerAdvice
+@ControllerAdvice(basePackages = "com.proyecto.tienda.controller")
 public class GlobalControllerAdvice {
+    private final CarritoService carrito;
 
-    @Autowired
-    private CarritoService carritoService;
+    public GlobalControllerAdvice(CarritoService carrito) {
+        this.carrito = carrito;
+    }
 
-    // Este método se ejecutará automáticamente antes de cargar CUALQUIER vista HTML
     @ModelAttribute("cantidadCarrito")
-    public int globalCantidadCarrito(HttpSession session) {
-        // Le enviamos al Navbar la cantidad total de unidades en el carrito
-        return carritoService.obtenerCantidadTotal(session);
+    public int cantidadCarrito(HttpServletRequest request) {
+        String path = request.getRequestURI().substring(request.getContextPath().length());
+        if (!"GET".equals(request.getMethod()) || path.equals("/carrito") || path.startsWith("/api/")) return 0;
+        return carrito.resumen(request.getSession(false)).unidades();
     }
 }

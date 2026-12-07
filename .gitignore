@@ -2,3 +2,13 @@
 .env
 .env.*
 !.env.example
+.env.docker
+/GAME-HUB/
+/*.zip
+
+# Archivos locales de compilación, diagnóstico y respaldo.
+/target/
+*.log
+*.tmp
+*.dump
+*.sql.gz

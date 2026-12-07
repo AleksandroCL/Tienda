@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
 <head th:replace="~{layout/layout :: head('Gestión de Plataformas - GAME HUB')}"></head>
 
@@ -19,57 +19,59 @@
 
         <!-- Alertas de éxito y error -->
         <div th:if="${exito}"
-            style="background: rgba(40, 167, 69, 0.1); border: 1px solid rgba(40, 167, 69, 0.35); color: #28a745; padding: 0.9rem 1.2rem; border-radius: 6px; margin-bottom: 1.5rem; font-size: 0.9rem;"
+            role="status" class="alert alert-success" style="background: var(--surface-success); border: 1px solid var(--color-success); color: var(--color-success-ink); padding: 0.9rem 1.2rem; border-radius: 6px; margin-bottom: 1.5rem; font-size: 0.9rem;"
             th:text="${exito}"></div>
-        <div th:if="${error}" class="alert-error" th:text="${error}"></div>
+        <div th:if="${error}" class="alert-error alert" th:text="${error}"></div>
 
         <!-- Buscador y Botón de Nueva Plataforma -->
         <div class="catalogo-header"
             style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
             <form th:action="@{/admin/plataformas}" method="get"
                 style="display: flex; gap: 10px; width: 100%; max-width: 450px;">
-                <input type="text" name="buscar" class="auth-input" placeholder="Buscar plataforma (ej. PlayStation)..."
+                <input type="text" name="buscar" aria-label="Buscar por nombre de plataforma" class="auth-input form-control" placeholder="Buscar plataforma (ej. PlayStation)..."
                     th:value="${buscarActual}" style="margin-bottom: 0;">
-                <button type="submit" class="auth-btn" style="width: auto; padding: 0 20px;">Buscar</button>
+                <button type="submit" class="auth-btn btn" style="width: auto; padding: 0 20px;">Buscar</button>
                 <a th:if="${buscarActual != null and buscarActual != ''}" th:href="@{/admin/plataformas}"
-                    class="btn-cancel" style="padding: 10px 15px; border-radius: 4px;">Limpiar</a>
+                    class="btn-cancel btn" style="padding: 10px 15px; border-radius: 4px;">Limpiar</a>
             </form>
 
-            <a th:href="@{/admin/plataformas/nueva}" class="auth-btn"
+            <a th:href="@{/admin/plataformas/nueva}" class="auth-btn btn"
                 style="width: auto; padding: 10px 20px; text-decoration: none;">+ Nueva Plataforma</a>
         </div>
 
         <!-- Tabla -->
-        <table class="admin-table">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Nombre de la Plataforma</th>
-                    <th style="width: 200px;">Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr th:each="p : ${plataformas}">
-                    <td th:text="${p.id}"></td>
-                    <td th:text="${p.nombre}" style="font-weight: bold;"></td>
-                    <td>
-                        <div style="display: flex; gap: 8px;">
-                            <a th:href="@{/admin/plataformas/editar/{id}(id=${p.id})}" class="btn-edit"
-                                style="width: auto; padding: 6px 12px;">Editar</a>
-                            <form th:action="@{/admin/plataformas/eliminar/{id}(id=${p.id})}" method="post"
-                                style="margin: 0;">
-                                <button type="submit" class="btn-delete"
-                                    style="width: auto; padding: 6px 12px;">Eliminar</button>
-                            </form>
-                        </div>
-                    </td>
-                </tr>
-                <tr th:if="${#lists.isEmpty(plataformas)}">
-                    <td colspan="3" style="text-align: center; color: var(--text-muted); padding: 2rem;">No se
-                        encontraron plataformas registradas.</td>
-                </tr>
-            </tbody>
-        </table>
+        <div class="table-responsive" role="region" tabindex="0" aria-label="Tabla de plataformas">
+            <table class="admin-table table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre de la Plataforma</th>
+                        <th style="width: 200px;">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="p : ${plataformas}">
+                        <td th:text="${p.id}"></td>
+                        <td th:text="${p.nombre}" style="font-weight: bold;"></td>
+                        <td>
+                            <div style="display: flex; gap: 8px;">
+                                <a th:href="@{/admin/plataformas/editar/{id}(id=${p.id})}" class="btn-edit btn"
+                                    style="width: auto; padding: 6px 12px;">Editar</a>
+                                <form class="delete-form" th:action="@{/admin/plataformas/eliminar/{id}(id=${p.id})}" method="post"
+                                    style="margin: 0;">
+                                    <button type="submit" class="btn-delete btn"
+                                        style="width: auto; padding: 6px 12px;">Eliminar</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(plataformas)}">
+                        <td colspan="3" style="text-align: center; color: var(--text-muted); padding: 2rem;">No se
+                            encontraron plataformas registradas.</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
 
         <!-- Paginación Numérica -->
         <div class="pagination" th:if="${totalPaginas != null and totalPaginas > 1}">

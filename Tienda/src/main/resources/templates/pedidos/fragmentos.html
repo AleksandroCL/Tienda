@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="paginar(pagina, ruta, buscar, estado, desde, hasta)" class="store-pagination pagination"
+    aria-label="Paginación" th:if="${pagina != null and pagina.totalPages > 1}">
+    <a th:if="${pagina.hasPrevious()}" class="store-page-link"
+        th:href="@{${ruta}(pagina=${pagina.number - 1}, buscar=${buscar}, estado=${estado}, desde=${desde}, hasta=${hasta})}">Anterior</a>
+    <span th:text="${'Página ' + (pagina.number + 1) + ' de ' + pagina.totalPages}">Página 1 de 2</span>
+    <a th:if="${pagina.hasNext()}" class="store-page-link"
+        th:href="@{${ruta}(pagina=${pagina.number + 1}, buscar=${buscar}, estado=${estado}, desde=${desde}, hasta=${hasta})}">Siguiente</a>
+</nav>
+<span th:fragment="estado(estado)" class="inventory-badge"
+    th:classappend="${estado.name() == 'CONFIRMADO' or estado.name() == 'APROBADO'} ? 'inventory-badge--available' :
+        (${estado.name() == 'RECHAZADO' or estado.name() == 'CANCELADO'} ? 'inventory-badge--empty' : 'inventory-badge--low')"
+    th:text="${#strings.capitalize(#strings.toLowerCase(estado.name()))}">Confirmado</span>
+
+<div th:fragment="lineas(detalles)" class="table-responsive" tabindex="0" role="region" aria-label="Videojuegos del pedido">
+    <table class="admin-table table">
+        <thead>
+            <tr><th scope="col">Videojuego</th><th scope="col">Cantidad</th><th scope="col">Precio unitario</th><th scope="col">Subtotal</th></tr>
+        </thead>
+        <tbody>
+            <tr th:each="linea : ${detalles}">
+                <td><strong th:text="${linea.titulo}">Videojuego</strong>
+                    <span class="compra-meta" th:if="${!#strings.isEmpty(linea.plataformas)}" th:text="${linea.plataformas}">PC</span></td>
+                <td th:text="${linea.cantidad}">1</td>
+                <td th:text="${'S/ ' + #numbers.formatDecimal(linea.precioUnitario, 1, 2)}">S/ 0.00</td>
+                <td th:text="${'S/ ' + #numbers.formatDecimal(linea.subtotal, 1, 2)}">S/ 0.00</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

@@ -9,13 +9,12 @@ import java.util.List;
 @Data
 public class JuegoFormDTO {
 
-    private Long id; // Útil si luego usamos este mismo DTO para editar un juego
-
     @NotBlank(message = "El título es obligatorio")
     @Size(max = 150, message = "El título no debe superar los 150 caracteres")
     private String titulo;
 
     @NotBlank(message = "La descripción no puede estar vacía")
+    @Size(max = 10000, message = "La descripción admite hasta 10000 caracteres")
     private String descripcion;
 
     @NotNull(message = "El precio es obligatorio")
@@ -27,13 +26,13 @@ public class JuegoFormDTO {
     @Min(value = 0, message = "El stock no puede ser negativo")
     private Integer stock;
 
-    // AHORA ES UNA LISTA PARA SOPORTAR MÚLTIPLES CATEGORÍAS
     @NotEmpty(message = "Debe seleccionar al menos una categoría")
-    private List<@NotNull @Positive Long> categoriaIds;
+    private List<@NotNull(message = "Selecciona una categoría válida")
+            @Positive(message = "Selecciona una categoría válida") Long> categoriaIds;
 
-    @NotNull(message = "Debe seleccionar una plataforma")
-    @Positive(message = "Selecciona una plataforma válida")
-    private Long plataformaId;
+    @NotEmpty(message = "Debe seleccionar al menos una plataforma")
+    private List<@NotNull(message = "Selecciona una plataforma válida")
+            @Positive(message = "Selecciona una plataforma válida") Long> plataformaIds;
 
     @NotNull(message = "La fecha de lanzamiento es obligatoria")
     private LocalDate fechaLanzamiento;

@@ -2,6 +2,7 @@ package com.proyecto.tienda.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.ColumnDefault;
 
 @Entity
 @Table(name = "usuarios")
@@ -23,7 +24,11 @@ public class Usuario {
     private String email;
 
     @Column(nullable = false)
-    private String password; // se guarda encriptada con BCrypt
+    private String password;
+
+    @Column(nullable = false)
+    @ColumnDefault("0")
+    private long versionSesion;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "rol_id", nullable = false)

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 
-<head th:replace="~{layout/layout :: head('GAME HUB — Tu próxima aventura')}"></head>
+<head th:replace="~{layout/layout :: head('GAME HUB')}"></head>
 
 <body class="storefront">
     <nav th:replace="~{layout/layout :: navbar}"></nav>
@@ -14,7 +14,7 @@
                 <p class="home-hero-description">Grandes historias. Nuevos desafíos. Encuentra ese juego al que siempre
                     quieres volver.</p>
                 <div class="hero-actions">
-                    <a th:href="@{/juegos}" class="store-button">Explorar catálogo <span aria-hidden="true">↗</span></a>
+                    <a th:href="@{/juegos}" class="store-button btn">Explorar catálogo <span aria-hidden="true">↗</span></a>
                     <a href="#novedades" class="store-text-link">Ver lo nuevo <span aria-hidden="true">↓</span></a>
                 </div>
                 <p class="hero-caption">Elige tu plataforma. Encuentra tu próxima partida.</p>
@@ -49,7 +49,7 @@
                 <a th:href="@{/juegos}" class="store-text-link">Ver todos los juegos <span
                         aria-hidden="true">↗</span></a>
             </div>
-            <div class="catalogo-grid" th:if="${not #lists.isEmpty(ultimosJuegos)}">
+            <div class="catalogo-grid d-grid" th:if="${not #lists.isEmpty(ultimosJuegos)}">
                 <th:block th:each="juego : ${ultimosJuegos}">
                     <article th:replace="~{components/juego-card :: card(${juego}, false)}"></article>
                 </th:block>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/layout :: head('Pedidos — GAME HUB')}"></head>
+<body class="storefront">
+    <nav th:replace="~{layout/layout :: navbar}"></nav>
+    <main class="store-container support-page compra-page">
+        <a class="form-back" th:href="@{/admin/dashboard}">← Volver al panel</a>
+        <header class="support-page-header"><h1>Administrar <span>pedidos.</span></h1></header>
+        <form class="catalog-filter-form pedidos-filtros" method="get" th:action="@{/admin/pedidos}">
+            <div class="filter-field"><label for="buscarPedido">N.° de pedido o cliente</label>
+                <input id="buscarPedido" type="search" name="buscar" maxlength="150" th:value="${buscar}"></div>
+            <div class="filter-field"><label for="estadoPedido">Estado</label>
+                <select id="estadoPedido" name="estado">
+                    <option value="">Todos</option>
+                    <option th:each="opcion : ${estados}" th:value="${opcion}" th:selected="${opcion == estado}"
+                        th:text="${#strings.capitalize(#strings.toLowerCase(opcion.name()))}">Confirmado</option>
+                </select></div>
+            <div class="filter-field"><label for="fechaDesde">Desde</label><input id="fechaDesde" name="desde" type="date" th:value="${desde}"></div>
+            <div class="filter-field"><label for="fechaHasta">Hasta</label><input id="fechaHasta" name="hasta" type="date" th:value="${hasta}"></div>
+            <button type="submit" class="store-button btn">Buscar</button>
+        </form>
+        <p class="alert-error alert" role="alert" th:if="${errorFiltro}" th:text="${errorFiltro}">Revisa las fechas.</p>
+        <div class="store-empty" th:if="${pagina != null and pagina.empty}"><h2>No se encontraron pedidos</h2></div>
+        <div class="table-responsive" role="region" tabindex="0" aria-label="Pedidos"
+            th:if="${pagina != null and !pagina.empty}">
+            <table class="admin-table table">
+                <thead><tr><th scope="col">Número de pedido</th><th scope="col">Cliente</th><th scope="col">Fecha</th>
+                    <th scope="col">Importe</th><th scope="col">Estado</th><th scope="col">Detalle</th></tr></thead>
+                <tbody>
+                    <tr th:each="pedido : ${pagina.content}">
+                        <td th:text="${pedido.numero}">GH</td>
+                        <td><strong th:text="${pedido.cliente}">Cliente</strong><span class="compra-meta" th:text="${pedido.correo}"></span></td>
+                        <td th:text="${#temporals.format(pedido.creadoEn, 'dd/MM/yyyy HH:mm')}">Fecha</td>
+                        <td th:text="${'S/ ' + #numbers.formatDecimal(pedido.total, 1, 2)}">S/ 0.00</td>
+                        <td><span th:replace="~{pedidos/fragmentos :: estado(${pedido.estado})}"></span></td>
+                        <td><a class="btn-edit btn" th:href="@{/admin/pedidos/{id}(id=${pedido.id})}">Ver pedido</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <nav th:replace="~{pedidos/fragmentos :: paginar(${pagina}, '/admin/pedidos', ${buscar}, ${estado}, ${desde}, ${hasta})}"></nav>
+    </main>
+    <footer th:replace="~{layout/layout :: footer}"></footer>
+</body>
+</html>

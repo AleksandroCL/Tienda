@@ -2,6 +2,7 @@ package com.proyecto.tienda.model;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -49,6 +50,7 @@ public class Juego {
     private Set<Categoria> categorias = new HashSet<>();
 
     @ManyToMany(fetch = FetchType.LAZY)
+    @BatchSize(size = 40)
     @JoinTable(
         name = "juego_plataforma",
         joinColumns = @JoinColumn(name = "juego_id"),

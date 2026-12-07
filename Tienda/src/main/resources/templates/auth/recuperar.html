@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/layout :: head('Recuperar contraseña — GAME HUB')}"></head>
+<body class="account-page">
+    <header class="account-topbar">
+        <a th:href="@{/}" class="logo-link site-logo" aria-label="GAME HUB — Inicio"><span class="logo-game">GAME</span><span class="logo-hub">HUB</span></a>
+        <a th:href="@{/auth/login}" class="form-back">← Volver al inicio de sesión</a>
+    </header>
+    <main class="store-container management-main">
+        <section class="management-card card">
+            <div class="management-heading"><div><h1>Recuperar contraseña</h1>
+                <p>Solicita un enlace para configurar una nueva contraseña.</p></div></div>
+            <div class="management-form">
+                <p class="form-notice alert" role="status" th:unless="${recuperacionDisponible}">
+                    La recuperación por correo no está disponible en este momento.
+                </p>
+                <p class="form-notice form-notice--success alert" role="status" th:if="${solicitudRecibida}">
+                    Si el correo electrónico está asociado a una cuenta, recibirás un enlace para restablecer tu
+                    contraseña. Revisa también tu carpeta de correo no deseado.
+                </p>
+                <form method="post" th:if="${recuperacionDisponible and solicitudRecibida != true}"
+                    th:action="@{/auth/recuperar}" th:object="${solicitud}">
+                    <div class="form-group">
+                        <label for="email">Correo electrónico</label>
+                        <input class="auth-input form-control" type="email" id="email" th:field="*{email}" required
+                            maxlength="150" autocomplete="email" aria-describedby="email-error"
+                            th:attr="aria-invalid=${#fields.hasErrors('email')}" th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                        <span class="field-error invalid-feedback" id="email-error" th:errors="*{email}"></span>
+                    </div>
+                    <button type="submit" class="auth-btn btn">Enviar enlace</button>
+                </form>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

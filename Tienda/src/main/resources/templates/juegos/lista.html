@@ -44,7 +44,7 @@
                         </option>
                     </select>
                 </div>
-                <button type="submit" class="store-button filter-submit">Buscar <span
+                <button type="submit" class="store-button btn filter-submit">Buscar <span
                         aria-hidden="true">↗</span></button>
             </form>
         </details>
@@ -78,15 +78,15 @@
                 <h3 th:text="${totalResultados > 0} ? 'Esta página no tiene juegos' : 'No encontramos juegos'">No
                     encontramos juegos</h3>
                 <p>Prueba con otro título o cambia los filtros para explorar más opciones.</p>
-                <a th:href="@{/juegos}" class="store-button store-button--secondary">Ver todos los juegos</a>
+                <a th:href="@{/juegos}" class="store-button btn store-button--secondary">Ver todos los juegos</a>
             </div>
-            <div class="catalogo-grid" th:if="${not #lists.isEmpty(juegos)}">
+            <div class="catalogo-grid d-grid" th:if="${not #lists.isEmpty(juegos)}">
                 <th:block th:each="juego : ${juegos}">
                     <article th:replace="~{components/juego-card :: card(${juego}, true)}"></article>
                 </th:block>
             </div>
 
-            <nav class="store-pagination" aria-label="Páginas del catálogo" th:if="${totalPaginas > 1}">
+            <nav class="store-pagination pagination" aria-label="Páginas del catálogo" th:if="${totalPaginas > 1}">
                 <a th:if="${paginaActual > 0}" class="store-page-link"
                     th:href="@{/juegos(buscar=${buscarActual}, categoriaId=${categoriaSeleccionada}, plataformaId=${plataformaSeleccionada}, page=${paginaActual - 1})}"
                     aria-label="Página anterior">←</a>
@@ -107,8 +107,6 @@
         </section>
     </main>
     <footer th:replace="~{layout/layout :: footer}"></footer>
-    <div th:replace="~{layout/layout :: confirmModal}"></div>
-    <script th:src="@{/js/confirm-modal.js}"></script>
 </body>
 
 </html>

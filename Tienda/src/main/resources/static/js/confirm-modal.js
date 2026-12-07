@@ -1,34 +1,30 @@
-document.addEventListener('DOMContentLoaded', () => {
-    const overlay = document.getElementById('modalEliminar');
-    const btnCancelar = document.getElementById('modalCancelar');
-    const btnConfirmar = document.getElementById('modalConfirmar');
-    if (!overlay || !btnCancelar || !btnConfirmar) return;
+(() => {
+    const dialogo = document.getElementById('modalEliminar');
+    if (!dialogo || !window.bootstrap) return;
 
-    let formPendiente = null;
+    const modal = bootstrap.Modal.getOrCreateInstance(dialogo, {backdrop: false});
+    const cancelar = document.getElementById('modalCancelar');
+    const confirmar = document.getElementById('modalConfirmar');
+    let formulario = null;
+    let origen = null;
 
-    document.querySelectorAll('.delete-form').forEach(form => {
-        form.addEventListener('submit', (e) => {
-            e.preventDefault();
-            formPendiente = form;
-            overlay.classList.add('activo');
-        });
+    document.addEventListener('submit', (evento) => {
+        if (!evento.target.matches('.delete-form')) return;
+        evento.preventDefault();
+        formulario = evento.target;
+        origen = evento.submitter || document.activeElement;
+        modal.show();
     });
-
-    btnCancelar.addEventListener('click', () => {
-        formPendiente = null;
-        overlay.classList.remove('activo');
+    dialogo.addEventListener('shown.bs.modal', () => cancelar.focus());
+    dialogo.addEventListener('hidden.bs.modal', () => {
+        origen?.focus();
+        formulario = null;
+        origen = null;
     });
-
-    btnConfirmar.addEventListener('click', () => {
-        if (formPendiente) {
-            formPendiente.submit();
-        }
+    dialogo.addEventListener('click', (evento) => {
+        if (evento.target === dialogo) modal.hide();
     });
-
-    overlay.addEventListener('click', (e) => {
-        if (e.target === overlay) {
-            overlay.classList.remove('activo');
-            formPendiente = null;
-        }
+    confirmar.addEventListener('click', () => {
+        if (formulario) HTMLFormElement.prototype.submit.call(formulario);
     });
-});
+})();

@@ -1,6 +1,7 @@
 package com.proyecto.tienda.controller;
 
 import com.proyecto.tienda.exception.RecursoNoEncontradoException;
+import com.proyecto.tienda.exception.ConflictoException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.beans.TypeMismatchException;
@@ -33,6 +34,11 @@ public class GlobalExceptionHandler {
             MissingServletRequestParameterException.class, HttpMessageNotReadableException.class})
     public ModelAndView datosInvalidos() {
         return pagina(HttpStatus.BAD_REQUEST, "Revisa los datos", "La solicitud contiene datos inválidos. Vuelve al formulario y comprueba los campos.");
+    }
+
+    @ExceptionHandler(ConflictoException.class)
+    public ModelAndView reglaDeNegocio(ConflictoException e) {
+        return pagina(HttpStatus.CONFLICT, "No se pudo completar la operación", e.getMessage());
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

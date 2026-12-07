@@ -5,18 +5,23 @@
 <head th:fragment="head(title)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="GAME HUB — Videojuegos al mejor precio.">
+    <meta name="description" content="GAME HUB">
     <title th:text="${title}">GAME HUB</title>
+    <link rel="icon" type="image/png" th:href="@{/img/logo.png}">
 
+    <link rel="stylesheet" th:href="@{/css/bootstrap-gamehub.css}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/storefront.css}">
     <link rel="stylesheet" th:href="@{/css/forms.css}">
+    <link rel="stylesheet" th:href="@{/css/compra.css}">
+    <script th:src="@{/vendor/bootstrap/bootstrap.min.js}" defer></script>
+    <script th:src="@{/js/confirm-modal.js}" defer></script>
     <script th:src="@{/js/storefront.js}" defer></script>
     <script th:src="@{/js/soporte.js}" defer></script>
 </head>
 
 <body>
-    <nav th:fragment="navbar" class="site-nav" aria-label="Navegación principal">
+    <nav th:fragment="navbar" class="site-nav navbar" aria-label="Navegación principal">
         <div class="site-nav-shell">
             <a th:href="@{/}" class="logo-link site-logo" aria-label="GAME HUB — Inicio">
                 <span class="logo-game">GAME</span><span class="logo-hub">HUB</span>
@@ -45,7 +50,7 @@
                         </svg>
                     </button>
                 </form>
-                <div class="site-nav-links">
+                <div class="site-nav-links nav">
                     <a th:href="@{/}" th:classappend="${currentUri == '/'} ? 'is-active'"
                         th:attr="aria-current=${currentUri == '/' ? 'page' : null}">Inicio</a>
                     <a th:href="@{/juegos}"
@@ -70,7 +75,13 @@
                     <a sec:authorize="isAnonymous()" th:href="@{/auth/login}" class="site-login">Iniciar sesión <span
                             aria-hidden="true">↗</span></a>
                     <th:block sec:authorize="isAuthenticated()">
-                        <span class="site-user">Hola, <strong sec:authentication="principal.nombre"></strong></span>
+                        <details class="site-user-menu">
+                            <summary class="site-user" aria-label="Mi cuenta">Hola, <strong sec:authentication="principal.nombre"></strong></summary>
+                            <div class="cuenta-enlaces">
+                                <a th:href="@{/pedidos}">Mis pedidos</a>
+                                <a th:href="@{/biblioteca}">Mi biblioteca</a>
+                            </div>
+                        </details>
                         <form th:action="@{/logout}" method="post" class="site-logout-form">
                             <button type="submit" class="site-logout">Salir</button>
                         </form>
@@ -83,13 +94,16 @@
     </nav>
 
     <!-- FRAGMENTO: Modal de confirmación reutilizable (usado por cualquier botón "Eliminar" del sitio) -->
-    <div th:fragment="confirmModal" class="modal-overlay" id="modalEliminar">
-        <div class="modal-box">
-            <h3>¿Eliminar este elemento?</h3>
-            <p>Esta acción no se puede deshacer.</p>
-            <div class="modal-actions">
-                <button type="button" class="btn-cancel" id="modalCancelar">Cancelar</button>
-                <button type="button" class="btn-delete-confirm" id="modalConfirmar">Eliminar</button>
+    <div th:fragment="confirmModal" class="modal modal-overlay fade" id="modalEliminar" tabindex="-1"
+        aria-labelledby="modalEliminarTitulo" aria-describedby="modalEliminarTexto" aria-hidden="true">
+        <div class="modal-box modal-dialog">
+            <div class="modal-content">
+                <h3 id="modalEliminarTitulo">¿Eliminar este elemento?</h3>
+                <p id="modalEliminarTexto">Esta acción no se puede deshacer.</p>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel btn" id="modalCancelar" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn-delete-confirm btn" id="modalConfirmar">Eliminar</button>
+                </div>
             </div>
         </div>
     </div>
@@ -130,14 +144,11 @@
 
         <div class="footer-bottom">
             <p>&copy; 2026 GAME HUB. Todos los derechos reservados.</p>
-            <div class="footer-socials">
-                <!-- Puedes cambiar el texto por iconos SVG si lo deseas -->
-                <a href="#">Twitter</a>
-                <a href="#">Discord</a>
-                <a href="#">GitHub</a>
-            </div>
         </div>
         <div th:replace="~{soporte/dialogos :: dialogos}"></div>
+        <th:block sec:authorize="hasRole('ADMIN')">
+            <div th:replace="~{layout/layout :: confirmModal}"></div>
+        </th:block>
     </footer>
 </body>
 

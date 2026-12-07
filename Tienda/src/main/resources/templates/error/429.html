@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/layout :: head('Demasiadas solicitudes — GAME HUB')}"></head>
+<body class="storefront">
+    <nav th:replace="~{layout/layout :: navbar}"></nav>
+    <main class="hero">
+        <p class="hero-eyebrow">Error 429</p>
+        <h1>Demasiadas <span class="hl">solicitudes</span></h1>
+        <p class="hero-sub">Espera unos minutos antes de volver a intentarlo.</p>
+        <a th:href="@{/juegos}" class="btn-hero">Volver al catálogo</a>
+    </main>
+    <footer th:replace="~{layout/layout :: footer}"></footer>
+</body>
+</html>

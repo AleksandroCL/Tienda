@@ -19,13 +19,13 @@
                 <svg viewBox="0 0 260 180" fill="none">
                     <path
                         d="M77 48h106c22 0 35 18 39 38l12 51c5 21-16 34-32 20l-30-26H88l-30 26c-16 14-37 1-32-20l12-51c4-20 17-38 39-38Z"
-                        fill="#242026" stroke="#ff9b51" stroke-width="3" />
-                    <path d="M77 77v37M59 95h36" stroke="#ff9b51" stroke-width="10" stroke-linecap="round" />
-                    <circle cx="180" cy="81" r="7" fill="#ff9b51" />
-                    <circle cx="198" cy="99" r="7" fill="#ed7824" />
-                    <circle cx="162" cy="99" r="7" fill="#ed7824" />
-                    <circle cx="180" cy="117" r="7" fill="#ff9b51" />
-                    <path d="M118 107h24" stroke="#75616a" stroke-width="5" stroke-linecap="round" />
+                        fill="var(--surface-indigo-raised)" stroke="var(--color-orange)" stroke-width="3" />
+                    <path d="M77 77v37M59 95h36" stroke="var(--color-orange)" stroke-width="10" stroke-linecap="round" />
+                    <circle cx="180" cy="81" r="7" fill="var(--color-orange)" />
+                    <circle cx="198" cy="99" r="7" fill="var(--color-orange-hover)" />
+                    <circle cx="162" cy="99" r="7" fill="var(--color-orange-hover)" />
+                    <circle cx="180" cy="117" r="7" fill="var(--color-orange)" />
+                    <path d="M118 107h24" stroke="var(--color-lavender)" stroke-width="5" stroke-linecap="round" />
                 </svg>
             </div>
             <div class="account-intro-note"><span aria-hidden="true">•</span> Descubre. Elige. Juega.</div>
@@ -39,27 +39,34 @@
                 <h1 id="account-title">Iniciar sesión</h1>
                 <p>Qué bueno verte de nuevo. Entra a tu cuenta.</p>
             </header>
-            <div th:if="${param.exito}" class="form-notice form-notice--success" role="status">¡Tu cuenta está lista! Ya
+            <div th:if="${param.exito}" class="form-notice alert form-notice--success" role="status">¡Tu cuenta está lista! Ya
                 puedes iniciar sesión.</div>
-            <div th:if="${param.logout}" class="form-notice" role="status">Has cerrado sesión correctamente.</div>
-            <div th:if="${param.error}" class="form-feedback" role="alert" tabindex="-1" data-form-feedback>Correo o
+            <div th:if="${param.logout}" class="form-notice alert" role="status">Has cerrado sesión correctamente.</div>
+            <div th:if="${param.error}" class="form-feedback alert" role="alert" tabindex="-1" data-form-feedback>Correo o
                 contraseña incorrectos. Revisa tus datos e inténtalo de nuevo.</div>
+            <div th:if="${param.restablecida}" class="form-notice form-notice--success alert" role="status">
+                Contraseña actualizada. Ya puedes iniciar sesión.
+            </div>
             <form id="loginForm" class="account-form" th:action="@{/login}" method="post">
+                <input th:if="${param.volver}" type="hidden" name="volver" th:value="${param.volver[0]}">
                 <div class="form-group">
                     <label for="email">Correo electrónico</label>
-                    <input type="email" id="email" name="email" class="auth-input" placeholder="nombre@correo.com"
+                    <input type="email" id="email" name="email" class="auth-input form-control" placeholder="nombre@correo.com"
                         required autocomplete="username" autofocus>
                 </div>
                 <div class="form-group">
                     <label for="password">Contraseña</label>
                     <div class="password-control">
-                        <input type="password" id="password" name="password" class="auth-input"
+                        <input type="password" id="password" name="password" class="auth-input form-control"
                             placeholder="Tu contraseña" required autocomplete="current-password">
                         <button type="button" class="password-toggle" data-password-toggle aria-controls="password"
                             aria-pressed="false" aria-label="Mostrar contraseña" hidden>Mostrar</button>
                     </div>
                 </div>
-                <button type="submit" class="auth-btn">Iniciar sesión <span aria-hidden="true">→</span></button>
+                <div class="form-group">
+                    <a class="account-recovery" th:href="@{/auth/recuperar}">¿Olvidaste tu contraseña?</a>
+                </div>
+                <button type="submit" class="auth-btn btn">Iniciar sesión <span aria-hidden="true">→</span></button>
             </form>
             <p class="account-switch">¿Aún no tienes cuenta? <a th:href="@{/auth/registro}">Regístrate</a></p>
             <a th:href="@{/soporte/ayuda}" class="account-help">¿Necesitas ayuda con tu cuenta? <span

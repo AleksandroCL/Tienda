@@ -1,0 +1,127 @@
+@import url("../vendor/bootstrap/bootstrap-components.css") layer(bootstrap);
+
+:root {
+    --bs-body-color: var(--color-indigo);
+    --bs-body-bg: var(--color-background);
+    --bs-border-color: var(--color-border);
+    --bs-primary: var(--color-violet);
+    --bs-primary-rgb: var(--rgb-violet);
+    --bs-danger: var(--color-error);
+    --bs-success: var(--color-success);
+}
+
+.table {
+    --bs-table-color: var(--text-primary);
+    --bs-table-bg: transparent;
+    --bs-table-border-color: var(--border-soft);
+    margin-bottom: 0;
+    vertical-align: middle;
+}
+
+:where(.admin-table, .dashboard-table)>:not(caption)>*>* {
+    padding: 0;
+    border-bottom-width: 0;
+}
+
+.modal-overlay:not(.show) {
+    display: none;
+}
+
+.modal-overlay.show {
+    display: flex !important;
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.modal-overlay .modal-box {
+    margin: 0;
+    pointer-events: auto;
+}
+
+.modal-overlay.show .modal-box {
+    transform: translateY(0);
+}
+
+.modal-box .modal-content {
+    background: transparent;
+    border: 0;
+}
+
+.form-control.is-invalid, .form-select.is-invalid {
+    background-image: none;
+}
+
+.field-error.invalid-feedback {
+    display: block;
+}
+
+.field-error.invalid-feedback:empty {
+    display: none;
+}
+
+.navbar.site-nav {
+    position: sticky;
+    padding: 0;
+    flex-wrap: initial;
+}
+
+.site-nav .nav {
+    flex-wrap: nowrap;
+}
+
+:is(.support-panel, .management-card).card {
+    display: block;
+}
+
+.card.store-card {
+    color: inherit;
+}
+
+.site-nav, .account-intro {
+    --text-primary: var(--color-surface);
+    --text-muted: var(--muted-on-indigo);
+    color: var(--text-primary);
+}
+
+.account-intro .form-eyebrow {
+    color: var(--color-orange);
+}
+
+.store-button--secondary, .store-page-link.is-current,
+.account-tabs > a[aria-current="page"], .btn-delete-confirm {
+    color: var(--color-surface);
+}
+
+.store-button--secondary:hover, .account-tabs > a[aria-current="page"]:hover {
+    background: var(--color-violet-hover);
+    color: var(--color-surface);
+}
+
+.logo-game {
+    color: var(--text-primary);
+}
+
+:where(.storefront, .account-page, .management-page) :where(a, button, input, select, summary):focus-visible {
+    outline-color: var(--color-violet);
+}
+
+.dashboard-v23 .dashboard-stat strong {
+    color: var(--color-orange-text);
+}
+
+
+.form-select.auth-input {
+    appearance: auto;
+}
+
+.table-responsive:focus-visible {
+    outline: 2px solid var(--color-violet);
+    outline-offset: 2px;
+}
+
+.detalle-info .auth-btn:disabled {
+    background-color: var(--color-lavender);
+    color: var(--color-muted-ink);
+    box-shadow: none;
+    cursor: not-allowed;
+}

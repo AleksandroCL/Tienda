@@ -1,0 +1,55 @@
+name: gamehub
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: tienda
+      MYSQL_USER: tienda_app
+      MYSQL_PASSWORD: ${DOCKER_DB_PASSWORD:-GameHubLocalDb8!}
+      MYSQL_ROOT_PASSWORD: ${DOCKER_ROOT_PASSWORD:-GameHubLocalRoot8!}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=TCP -h 127.0.0.1 -u \"$$MYSQL_USER\" -D \"$$MYSQL_DATABASE\" -Nse 'SELECT 1'"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+  app:
+    build:
+      context: .
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: demo
+      DB_URL: "${DOCKER_DB_URL:-jdbc:mysql://mysql:3306/tienda?sslMode=DISABLED&allowPublicKeyRetrieval=true&serverTimezone=America/Lima}"
+      DB_USERNAME: tienda_app
+      DB_PASSWORD: ${DOCKER_DB_PASSWORD:-GameHubLocalDb8!}
+      ADMIN_EMAIL: ${DOCKER_ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${DOCKER_ADMIN_PASSWORD:-}
+      DEMO_USER_EMAIL: ${DEMO_USER_EMAIL:-}
+      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:-}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:${APP_PORT:-8080}}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM: "${RESEND_FROM:-GAME HUB <onboarding@resend.dev>}"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/8080 &&
+          printf 'GET /salud HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          read -r protocolo estado resto <&3 && test "$$estado" = 204
+      interval: 5s
+      timeout: 5s
+      retries: 15
+      start_period: 20s
+
+volumes:
+  mysql_data:

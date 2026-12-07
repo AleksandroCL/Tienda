@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/layout :: head('Mis pedidos — GAME HUB')}"></head>
+<body class="storefront">
+    <nav th:replace="~{layout/layout :: navbar}"></nav>
+    <main class="store-container support-page compra-page">
+        <header class="support-page-header"><h1>Mis <span>pedidos.</span></h1>
+            <p>Consulta tus compras, sus importes y el estado de cada pago.</p></header>
+        <div class="store-empty" th:if="${pagina.empty}">
+            <h2>No hay pedidos en esta página</h2>
+            <a class="store-button btn" th:href="@{/juegos}">Explorar catálogo</a>
+        </div>
+        <div th:unless="${pagina.empty}" class="table-responsive" role="region" tabindex="0" aria-label="Mis pedidos">
+            <table class="admin-table table">
+                <thead><tr><th scope="col">Número de pedido</th><th scope="col">Fecha</th><th scope="col">Total</th>
+                    <th scope="col">Estado</th><th scope="col">Pago</th><th scope="col">Detalle</th></tr></thead>
+                <tbody>
+                    <tr th:each="pedido : ${pagina.content}">
+                        <td th:text="${pedido.numero}">GH</td>
+                        <td th:text="${#temporals.format(pedido.creadoEn, 'dd/MM/yyyy HH:mm')}">Fecha</td>
+                        <td th:text="${'S/ ' + #numbers.formatDecimal(pedido.total, 1, 2)}">S/ 0.00</td>
+                        <td><span th:replace="~{pedidos/fragmentos :: estado(${pedido.estado})}"></span></td>
+                        <td th:text="${pedido.estado.name() == 'CONFIRMADO' ? 'Aprobado' : (pedido.estado.name() == 'RECHAZADO' ? 'Rechazado' : 'Sin pago')}"></td>
+                        <td><a class="btn-edit btn" th:href="@{/pedidos/{id}(id=${pedido.id})}">Ver pedido</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <nav th:replace="~{pedidos/fragmentos :: paginar(${pagina}, '/pedidos', null, null, null, null)}"></nav>
+    </main>
+    <footer th:replace="~{layout/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/layout :: head('Pagar pedido — GAME HUB')}"></head>
+<body class="storefront">
+    <nav th:replace="~{layout/layout :: navbar}"></nav>
+    <main class="store-container support-page compra-page">
+        <a class="form-back" th:href="@{/carrito}">← Volver al carrito</a>
+        <header class="support-page-header">
+            <h1>Revisa y <span>paga.</span></h1>
+            <p class="pedido-numero">Pedido N.° <strong th:text="${pedido.numero}">GH</strong></p>
+        </header>
+        <p class="form-notice alert" role="note">Utiliza una tarjeta de prueba. No se realizarán cargos reales.</p>
+        <p th:if="${pagoRechazado}" class="alert-error alert" role="alert">Pago rechazado. Elige otra tarjeta para volver a intentarlo.</p>
+        <div class="compra-columnas">
+            <section class="dashboard-panel" aria-labelledby="pago-tarjeta-titulo">
+                <div class="dashboard-panel-heading"><h2 id="pago-tarjeta-titulo">Tarjeta de crédito o débito</h2></div>
+                <form class="compra-panel" id="form-pago" method="post" th:action="@{/pedidos/{id}/pagar(id=${pedido.id})}">
+                    <fieldset class="category-fieldset">
+                        <legend>Elige una tarjeta de prueba</legend>
+                        <label class="tarjeta-prueba">
+                            <input type="radio" name="metodo" value="CREDITO_PRUEBA" class="form-check-input" required>
+                            <span class="tarjeta-datos">
+                                <strong>Crédito de prueba</strong>
+                                <span class="compra-meta">Titular · Andrea Ejemplo</span>
+                                <span class="tarjeta-numero">0000 0000 0000 0001</span>
+                                <span class="compra-meta">Vencimiento 12/30 · CVV 000</span>
+                                <span class="compra-meta">Resultado previsto · Aprobación</span>
+                            </span>
+                        </label>
+                        <label class="tarjeta-prueba">
+                            <input type="radio" name="metodo" value="DEBITO_PRUEBA" class="form-check-input" required>
+                            <span class="tarjeta-datos">
+                                <strong>Débito de prueba</strong>
+                                <span class="compra-meta">Titular · Andrea Ejemplo</span>
+                                <span class="tarjeta-numero">0000 0000 0000 0002</span>
+                                <span class="compra-meta">Vencimiento 12/30 · CVV 000</span>
+                                <span class="compra-meta">Resultado previsto · Rechazo</span>
+                            </span>
+                        </label>
+                    </fieldset>
+                    <button type="submit" class="store-button btn">Pagar</button>
+                </form>
+            </section>
+            <section class="dashboard-panel" aria-labelledby="pedido-resumen-titulo">
+                <div class="dashboard-panel-heading"><h2 id="pedido-resumen-titulo">Resumen del pedido</h2></div>
+                <div class="compra-panel">
+                    <div th:replace="~{pedidos/fragmentos :: lineas(${pedido.detalles})}"></div>
+                    <p class="compra-total"><span>Total</span><strong th:text="${'S/ ' + #numbers.formatDecimal(pedido.total, 1, 2)}">S/ 0.00</strong></p>
+                </div>
+            </section>
+        </div>
+    </main>
+    <footer th:replace="~{layout/layout :: footer}"></footer>
+    <script th:src="@{/js/compra.js}" defer></script>
+</body>
+</html>

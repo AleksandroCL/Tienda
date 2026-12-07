@@ -4,22 +4,47 @@
    TOKENS — Arcade Marquee
    ============================================ */
 :root {
-    --bg-void: #070707;
-    --bg-panel: #131313;
-    --bg-panel-2: #1c1c1c;
-    --bg-panel-3: #262626;
+    --color-indigo: #1E1B4B;
+    --color-orange: #F97316;
+    --color-orange-hover: #EA580C;
+    --color-violet: #7C3AED;
+    --color-violet-hover: #6D28D9;
+    --color-lavender: #EDE9FE;
+    --color-background: #FAFAFF;
+    --color-surface: #FFFFFF;
+    --color-muted: #64748B;
+    --color-border: #DDD6FE;
+    --color-success: #15803D;
+    --color-error: #DC2626;
+    --color-warning: #B45309;
 
-    --accent-amber: #ff7a1a;
-    --accent-amber-dim: #b8560f;
-    --accent-teal: #ff9c4d;
-    --accent-coral: #ff3b3b;
+    --rgb-violet: 124, 58, 237;
+    --color-action-ink: color-mix(in srgb, var(--color-indigo) 80%, #000);
+    --color-muted-ink: color-mix(in srgb, var(--color-muted) 80%, var(--color-indigo));
+    --color-success-ink: color-mix(in srgb, var(--color-success) 85%, var(--color-indigo));
+    --color-error-ink: color-mix(in srgb, var(--color-error) 85%, var(--color-indigo));
+    --color-warning-ink: color-mix(in srgb, var(--color-warning) 85%, var(--color-indigo));
+    --color-orange-text: color-mix(in srgb, var(--color-orange-hover) 66%, var(--color-indigo));
+    --surface-success: color-mix(in srgb, var(--color-success) 10%, var(--color-surface));
+    --surface-error: color-mix(in srgb, var(--color-error) 9%, var(--color-surface));
+    --surface-warning: color-mix(in srgb, var(--color-warning) 12%, var(--color-surface));
+    --surface-indigo-raised: color-mix(in srgb, var(--color-indigo) 85%, var(--color-violet));
+    --border-indigo: color-mix(in srgb, var(--color-lavender) 34%, var(--color-indigo));
+    --muted-on-indigo: var(--color-lavender);
 
-    --text-primary: #ffffff;
-    --text-muted: #9a9a9a;
-    --text-dark: #0a0a0a;
-
-    --border-soft: rgba(255, 255, 255, 0.08);
-    --border-amber: rgba(255, 122, 26, 0.4);
+    --bg-void: var(--color-background);
+    --bg-panel: var(--color-surface);
+    --bg-panel-2: var(--color-lavender);
+    --bg-panel-3: var(--color-background);
+    --accent-amber: var(--color-orange);
+    --accent-amber-dim: var(--color-orange-hover);
+    --accent-teal: var(--color-violet-hover);
+    --accent-coral: var(--color-error);
+    --text-primary: var(--color-indigo);
+    --text-muted: var(--color-muted-ink);
+    --text-dark: var(--color-indigo);
+    --border-soft: var(--color-border);
+    --border-amber: color-mix(in srgb, var(--color-orange) 55%, var(--color-lavender));
 
     --font-display: 'Bebas Neue', 'Arial Narrow', sans-serif;
     --font-body: 'Inter', sans-serif;
@@ -43,8 +68,8 @@ body {
     font-family: var(--font-body);
     background-color: var(--bg-void);
     background-image:
-        radial-gradient(ellipse 900px 500px at 15% -10%, rgba(255, 122, 26, 0.08), transparent 60%),
-        radial-gradient(ellipse 700px 500px at 100% 10%, rgba(255, 122, 26, 0.06), transparent 60%);
+        radial-gradient(ellipse 900px 500px at 15% -10%, color-mix(in srgb, var(--color-orange) 8.00%, transparent), transparent 60%),
+        radial-gradient(ellipse 700px 500px at 100% 10%, color-mix(in srgb, var(--color-orange) 6.00%, transparent), transparent 60%);
     color: var(--text-primary);
     min-height: 100vh;
     display: flex;
@@ -94,7 +119,7 @@ nav {
 /* NUEVA CLASE: Se activará con JavaScript al hacer scroll */
 nav.nav-scrolled {
     /* Color de tu panel con 90% de opacidad para el efecto cristal */
-    background: rgba(19, 19, 19, 0.90);
+    background: color-mix(in srgb, var(--color-violet) 90.00%, transparent);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--border-soft);
@@ -123,7 +148,7 @@ nav.nav-scrolled {
     background: var(--accent-amber);
     padding: 2px 10px 4px;
     border-radius: 3px;
-    box-shadow: 0 0 20px rgba(255, 122, 26, 0.4);
+    box-shadow: 0 0 20px color-mix(in srgb, var(--color-orange) 40.00%, transparent);
 }
 
 nav .menu {
@@ -155,7 +180,7 @@ nav .menu a:hover {
 .btn-logout,
 .btn-login-nav {
     background-color: transparent;
-    color: var(--accent-amber) !important;
+    color: var(--color-orange-text) !important;
     border: 1.5px solid var(--border-amber);
     padding: 8px 18px;
     border-radius: 3px;
@@ -172,7 +197,7 @@ nav .menu a:hover {
 .btn-login-nav:hover {
     background-color: var(--accent-amber);
     color: var(--text-dark) !important;
-    box-shadow: 0 0 22px rgba(255, 122, 26, 0.5);
+    box-shadow: 0 0 22px color-mix(in srgb, var(--color-orange) 50.00%, transparent);
 }
 
 /* ============================================
@@ -209,7 +234,7 @@ nav .menu a:hover {
     width: 320px;
     border-radius: 4px;
     clip-path: polygon(0 14px, 14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%);
-    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--border-soft);
+    box-shadow: 0 25px 60px color-mix(in srgb, var(--color-indigo) 50.00%, transparent), 0 0 0 1px var(--border-soft);
     overflow: hidden;
     background: linear-gradient(160deg, var(--bg-panel-2) 0%, var(--bg-void) 100%);
     position: relative;
@@ -231,7 +256,7 @@ nav .menu a:hover {
 }
 
 .auth-header-text {
-    color: var(--accent-amber);
+    color: var(--color-orange-text);
     text-align: center;
     font-weight: 700;
     text-decoration: none;
@@ -290,7 +315,7 @@ nav .menu a:hover {
 }
 
 .signup-bottom a {
-    color: var(--accent-amber);
+    color: var(--color-orange-text);
     font-weight: 700;
     text-decoration: none;
     font-size: 1.05rem;
@@ -299,32 +324,18 @@ nav .menu a:hover {
 /* Inputs y botones */
 .auth-input {
     width: 100%;
-    background: var(--bg-panel-3);
-    border: 1px solid transparent;
     border-radius: 4px;
     padding: 12px 15px;
     margin-bottom: 15px;
     box-sizing: border-box;
     font-family: var(--font-body);
-    color: var(--text-primary);
     transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.auth-input:focus,
-.auth-input:focus-visible {
-    outline: none;
-    border-color: var(--accent-teal);
-    box-shadow: 0 0 0 3px rgba(255, 122, 26, 0.18);
-}
-
-.auth-input::placeholder {
-    color: var(--text-muted);
 }
 
 .auth-btn {
     width: 100%;
     background: var(--accent-amber);
-    color: var(--text-dark);
+    color: var(--color-action-ink);
     border: none;
     border-radius: 4px;
     padding: 12px;
@@ -338,7 +349,7 @@ nav .menu a:hover {
 }
 
 .auth-btn:hover {
-    box-shadow: 0 0 26px rgba(255, 122, 26, 0.55);
+    box-shadow: 0 0 26px color-mix(in srgb, var(--color-orange) 55.00%, transparent);
 }
 
 .auth-btn:active {
@@ -349,7 +360,7 @@ nav .menu a:hover {
 .form-error-shake {
     animation: shake 0.5s cubic-bezier(.36, .07, .19, .97) both;
     border: 1px solid var(--accent-coral) !important;
-    box-shadow: 0 0 0 3px rgba(255, 59, 59, 0.18) !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-orange) 18.00%, transparent) !important;
 }
 
 @keyframes shake {
@@ -384,7 +395,7 @@ nav .menu a:hover {
     top: 30px;
     left: 30px;
     background: var(--bg-panel);
-    color: var(--accent-amber);
+    color: var(--color-orange-text);
     text-decoration: none;
     font-weight: 700;
     padding: 10px 20px;
@@ -401,7 +412,7 @@ nav .menu a:hover {
     background: var(--accent-amber);
     color: var(--text-dark);
     transform: translateX(-5px);
-    box-shadow: 0 8px 22px rgba(255, 122, 26, 0.35);
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--color-orange) 35.00%, transparent);
 }
 
 /* ============================================
@@ -461,7 +472,7 @@ nav .menu a:hover {
 }
 
 .footer-links a:hover {
-    color: var(--accent-amber);
+    color: var(--color-orange-text);
     transform: translateX(3px);
 }
 
@@ -522,7 +533,7 @@ nav .menu a:hover {
     max-width: 700px;
     border-radius: 4px;
     clip-path: polygon(0 18px, 18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%);
-    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--border-soft);
+    box-shadow: 0 25px 60px color-mix(in srgb, var(--color-indigo) 50.00%, transparent), 0 0 0 1px var(--border-soft);
     overflow: hidden;
     margin: 2rem auto;
 
@@ -539,7 +550,7 @@ nav .menu a:hover {
 
 .form-header h2 {
     font-family: var(--font-display);
-    color: var(--accent-amber);
+    color: var(--color-orange-text);
     margin: 0;
     font-size: 2rem;
     letter-spacing: 0.04em;
@@ -569,7 +580,6 @@ select.auth-input,
 textarea.auth-input {
     width: 100%;
     font-family: var(--font-body);
-    color: var(--text-primary);
 }
 
 textarea.auth-input {
@@ -608,7 +618,7 @@ textarea.auth-input {
 }
 
 .btn-cancel:hover {
-    background: #2c3f52;
+    background: var(--color-lavender);
 }
 
 /* ============================================
@@ -621,14 +631,14 @@ textarea.auth-input {
     overflow: hidden;
     border-bottom: 1px solid var(--border-soft);
     background:
-        radial-gradient(ellipse 700px 400px at 50% 0%, rgba(255, 122, 26, 0.12), transparent 70%);
+        radial-gradient(ellipse 700px 400px at 50% 0%, color-mix(in srgb, var(--color-orange) 12.00%, transparent), transparent 70%);
 }
 
 .hero-eyebrow {
     font-family: var(--font-body);
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--accent-amber);
+    color: var(--color-orange-text);
     font-size: 0.8rem;
     font-weight: 700;
     margin-bottom: 1rem;
@@ -644,7 +654,7 @@ textarea.auth-input {
 }
 
 .hero h1 .hl {
-    color: var(--accent-amber);
+    color: var(--color-orange-text);
 }
 
 .hero-sub {
@@ -670,7 +680,7 @@ textarea.auth-input {
 }
 
 .btn-hero:hover {
-    box-shadow: 0 0 34px rgba(255, 122, 26, 0.55);
+    box-shadow: 0 0 34px color-mix(in srgb, var(--color-orange) 55.00%, transparent);
     transform: translateY(-2px);
 }
 
@@ -718,7 +728,7 @@ textarea.auth-input {
 .game-card:hover {
     transform: translateY(-4px);
     border-color: var(--border-amber);
-    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 14px 30px color-mix(in srgb, var(--color-indigo) 50.00%, transparent);
 }
 
 .game-card-link {
@@ -791,7 +801,7 @@ textarea.auth-input {
 
     cursor: pointer;
 
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--color-indigo) 45.00%, transparent);
 
     transition:
         transform 0.2s ease,
@@ -807,7 +817,7 @@ textarea.auth-input {
 .btn-add-cart:hover {
     background: var(--accent-teal);
     transform: scale(1.1);
-    box-shadow: 0 0 24px rgba(255, 122, 26, 0.6);
+    box-shadow: 0 0 24px color-mix(in srgb, var(--color-orange) 60.00%, transparent);
 }
 
 .btn-add-cart:active {
@@ -841,7 +851,7 @@ textarea.auth-input {
     text-transform: uppercase;
     letter-spacing: 0.04em;
     color: var(--accent-teal);
-    border: 1px solid rgba(255, 156, 77, 0.3);
+    border: 1px solid color-mix(in srgb, var(--color-border) 30.00%, transparent);
     padding: 2px 8px;
     border-radius: 20px;
 }
@@ -863,7 +873,7 @@ textarea.auth-input {
 .btn-card {
     font-size: 0.8rem;
     font-weight: 700;
-    color: var(--accent-amber);
+    color: var(--color-orange-text);
     text-decoration: none;
 }
 
@@ -936,7 +946,7 @@ textarea.auth-input {
     font-family: var(--font-display);
     font-size: 2rem;
     letter-spacing: 0.02em;
-    color: var(--accent-amber);
+    color: var(--color-orange-text);
     margin: 0 0 1.2rem;
 }
 
@@ -989,7 +999,7 @@ textarea.auth-input {
 }
 
 .admin-header h1 .hl {
-    color: var(--accent-amber);
+    color: var(--color-orange-text);
 }
 
 .stat-grid {
@@ -1013,7 +1023,7 @@ textarea.auth-input {
     font-family: var(--font-display);
     font-size: 2.4rem;
     letter-spacing: 0.02em;
-    color: var(--accent-amber);
+    color: var(--color-orange-text);
     line-height: 1;
 }
 
@@ -1057,7 +1067,7 @@ textarea.auth-input {
 
 .action-title {
     font-weight: 700;
-    color: var(--accent-amber);
+    color: var(--color-orange-text);
     font-size: 1.02rem;
 }
 
@@ -1109,22 +1119,22 @@ textarea.auth-input {
 
 .btn-edit {
     color: var(--accent-teal);
-    border-color: rgba(255, 156, 77, 0.3);
+    border-color: color-mix(in srgb, var(--color-violet) 30.00%, transparent);
     background: transparent;
 }
 
 .btn-edit:hover {
-    background: rgba(255, 156, 77, 0.1);
+    background: color-mix(in srgb, var(--color-violet) 10.00%, transparent);
 }
 
 .btn-delete {
-    color: var(--accent-coral);
-    border-color: rgba(255, 59, 59, 0.3);
+    color: var(--color-error-ink);
+    border-color: color-mix(in srgb, var(--color-error) 30.00%, transparent);
     background: transparent;
 }
 
 .btn-delete:hover {
-    background: rgba(255, 59, 59, 0.1);
+    background: color-mix(in srgb, var(--color-error) 10.00%, transparent);
 }
 
 /* ============================================
@@ -1157,7 +1167,7 @@ textarea.auth-input {
 }
 
 .filtros summary:hover {
-    box-shadow: 0 0 22px rgba(255, 122, 26, 0.45);
+    box-shadow: 0 0 22px color-mix(in srgb, var(--color-orange) 45.00%, transparent);
 }
 
 .filtros[open] summary {
@@ -1181,7 +1191,7 @@ textarea.auth-input {
     border-radius: 8px;
     padding: 1.3rem;
     min-width: 260px;
-    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 20px 45px color-mix(in srgb, var(--color-indigo) 55.00%, transparent);
 }
 
 .filtros-form .form-group {
@@ -1207,7 +1217,7 @@ textarea.auth-input {
 .modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.75);
+    background: color-mix(in srgb, var(--color-indigo) 75.00%, transparent);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1230,7 +1240,7 @@ textarea.auth-input {
     max-width: 380px;
     width: 90%;
     text-align: center;
-    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+    box-shadow: 0 25px 60px color-mix(in srgb, var(--color-indigo) 60.00%, transparent);
     transform: translateY(12px);
     transition: transform 0.2s;
 }
@@ -1265,7 +1275,7 @@ textarea.auth-input {
 .btn-delete-confirm {
     flex: 1;
     background: var(--accent-coral);
-    color: var(--text-dark);
+    color: var(--color-surface);
     border: none;
     border-radius: 4px;
     padding: 11px 0;
@@ -1275,14 +1285,14 @@ textarea.auth-input {
 }
 
 .btn-delete-confirm:hover {
-    box-shadow: 0 0 22px rgba(255, 84, 112, 0.5);
+    box-shadow: 0 0 22px color-mix(in srgb, var(--color-indigo) 50.00%, transparent);
 }
 
 /* ============================================
    NAVBAR — buscador, link activo, responsive
    ============================================ */
 nav .menu a.active {
-    color: var(--accent-amber);
+    color: var(--color-orange-text);
 }
 
 .nav-search {
@@ -1460,9 +1470,9 @@ nav .menu a.active {
 }
 
 .alert-error {
-    background: rgba(255, 59, 59, 0.1);
-    border: 1px solid rgba(255, 59, 59, 0.35);
-    color: var(--accent-coral);
+    background: color-mix(in srgb, var(--color-error) 10.00%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-error) 35.00%, transparent);
+    color: var(--color-error-ink);
     padding: 0.9rem 1.2rem;
     border-radius: 6px;
     margin-bottom: 1.5rem;
@@ -1496,7 +1506,7 @@ nav .menu a.active {
 
 .carrito-eyebrow {
     margin: 0 0 0.5rem;
-    color: var(--accent-amber);
+    color: var(--color-orange-text);
     font-size: 0.75rem;
     font-weight: 800;
     letter-spacing: 0.18em;
@@ -1512,7 +1522,7 @@ nav .menu a.active {
 }
 
 .carrito-header h1 span {
-    color: var(--accent-amber);
+    color: var(--color-orange-text);
 }
 
 .carrito-subtitle {
@@ -1531,7 +1541,7 @@ nav .menu a.active {
     padding: 11px 18px;
     border: 1px solid var(--border-amber);
     border-radius: 4px;
-    color: var(--accent-amber);
+    color: var(--color-orange-text);
     text-decoration: none;
     font-weight: 700;
     font-size: 0.85rem;
@@ -1591,7 +1601,7 @@ nav .menu a.active {
     gap: 7px;
     background: transparent;
     border: none;
-    color: var(--accent-coral);
+    color: var(--color-error-ink);
     cursor: pointer;
     font-family: var(--font-body);
     font-size: 0.8rem;
@@ -1664,7 +1674,7 @@ nav .menu a.active {
 
 .carrito-item-precio {
     display: block;
-    color: var(--accent-amber);
+    color: var(--color-orange-text);
     font-size: 0.9rem;
     font-weight: 700;
 }
@@ -1782,9 +1792,9 @@ nav .menu a.active {
 }
 
 .btn-eliminar-carrito:hover {
-    color: var(--accent-coral);
-    border-color: rgba(255, 59, 59, 0.4);
-    background: rgba(255, 59, 59, 0.08);
+    color: var(--color-error-ink);
+    border-color: color-mix(in srgb, var(--color-violet) 40.00%, transparent);
+    background: color-mix(in srgb, var(--color-orange) 8.00%, transparent);
 }
 
 
@@ -1841,7 +1851,7 @@ nav .menu a.active {
 
 .resumen-total strong {
     font-family: var(--font-display);
-    color: var(--accent-amber);
+    color: var(--color-orange-text);
     font-size: 1.8rem;
     letter-spacing: 0.03em;
 }
@@ -1891,8 +1901,8 @@ nav .menu a.active {
     align-items: center;
     justify-content: center;
     border-radius: 50%;
-    background: rgba(255, 122, 26, 0.1);
-    color: var(--accent-amber);
+    background: color-mix(in srgb, var(--color-orange) 10.00%, transparent);
+    color: var(--color-orange-text);
     border: 1px solid var(--border-amber);
 }
 
@@ -1922,7 +1932,7 @@ nav .menu a.active {
 
 .btn-explorar:hover {
     transform: translateY(-2px);
-    box-shadow: 0 0 25px rgba(255, 122, 26, 0.45);
+    box-shadow: 0 0 25px color-mix(in srgb, var(--color-orange) 45.00%, transparent);
 }
 
 

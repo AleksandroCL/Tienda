@@ -4,23 +4,15 @@ import com.proyecto.tienda.dto.UsuarioAdminFormDTO;
 import com.proyecto.tienda.exception.CampoInvalidoException;
 import com.proyecto.tienda.model.Usuario;
 import com.proyecto.tienda.repository.RolRepository;
-import com.proyecto.tienda.service.CustomUserDetails;
 import com.proyecto.tienda.service.UsuarioService;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-import java.util.List;
 
 @Controller
 @RequestMapping("/admin/usuarios")
@@ -59,12 +51,10 @@ public class AdminUsuarioController {
     @PostMapping("/editar/{id}")
     public String actualizarUsuario(@PathVariable Long id,
             @Valid @ModelAttribute("usuarioDto") UsuarioAdminFormDTO dto, BindingResult result,
-            Model model, RedirectAttributes redirect, HttpServletRequest request, HttpServletResponse response) {
-        String correoAnterior = usuarios.obtenerUsuarioPorId(id).getEmail();
+            Model model, RedirectAttributes redirect) {
         if (!result.hasErrors()) {
             try {
-                Usuario actualizado = usuarios.actualizarUsuarioAdmin(id, dto);
-                refrescarSesionPropia(correoAnterior, actualizado, request, response);
+                usuarios.actualizarUsuarioAdmin(id, dto);
                 redirect.addFlashAttribute("exito", "Usuario actualizado correctamente.");
                 return "redirect:/admin/usuarios";
             } catch (CampoInvalidoException e) {
@@ -80,20 +70,6 @@ public class AdminUsuarioController {
         model.addAttribute("usuarioId", id);
         model.addAttribute("roles", roles.findAll());
         return "admin/usuarios/usuario-form";
-    }
-
-    private void refrescarSesionPropia(String correoAnterior, Usuario usuario,
-            HttpServletRequest request, HttpServletResponse response) {
-        var actual = SecurityContextHolder.getContext().getAuthentication();
-        if (!correoAnterior.strip().equalsIgnoreCase(actual.getName())) return;
-        var authorities = List.of(new SimpleGrantedAuthority("ROLE_" + usuario.getRol().getNombre()));
-        var principal = new CustomUserDetails(usuario.getEmail(), usuario.getPassword(), authorities, usuario.getNombre());
-        var authentication = UsernamePasswordAuthenticationToken.authenticated(principal, null, authorities);
-        authentication.setDetails(actual.getDetails());
-        var context = SecurityContextHolder.createEmptyContext();
-        context.setAuthentication(authentication);
-        SecurityContextHolder.setContext(context);
-        new HttpSessionSecurityContextRepository().saveContext(context, request, response);
     }
 
     @PostMapping("/eliminar/{id}")

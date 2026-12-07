@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/layout :: head('Detalle del pedido — GAME HUB')}"></head>
+<body class="storefront">
+    <nav th:replace="~{layout/layout :: navbar}"></nav>
+    <main class="store-container support-page compra-page">
+        <a class="form-back" th:href="${administracion} ? @{/admin/pedidos} : @{/pedidos}">← Volver a pedidos</a>
+        <header class="support-page-header">
+            <h1 th:if="${confirmacion}">Compra <span>completada.</span></h1>
+            <h1 th:unless="${confirmacion}">Detalle del <span>pedido.</span></h1>
+            <p class="pedido-numero">Pedido N.° <strong th:text="${pedido.numero}">GH</strong></p>
+        </header>
+        <p th:if="${confirmacion}" class="support-success compra-confirmacion alert" role="status">
+            Pago aprobado. Tus códigos digitales están disponibles en Mi biblioteca.
+        </p>
+        <div class="compra-columnas">
+            <section class="dashboard-panel" aria-labelledby="juegos-pedido-titulo">
+                <div class="dashboard-panel-heading"><h2 id="juegos-pedido-titulo">Videojuegos</h2></div>
+                <div class="compra-panel">
+                    <div th:replace="~{pedidos/fragmentos :: lineas(${pedido.detalles})}"></div>
+                    <p class="compra-total"><span>Total</span><strong th:text="${'S/ ' + #numbers.formatDecimal(pedido.total, 1, 2)}">S/ 0.00</strong></p>
+                </div>
+            </section>
+            <section class="dashboard-panel" aria-labelledby="estado-pedido-titulo">
+                <div class="dashboard-panel-heading"><h2 id="estado-pedido-titulo">Estado del pedido</h2>
+                    <span th:replace="~{pedidos/fragmentos :: estado(${pedido.estado})}"></span>
+                </div>
+                <div class="compra-panel">
+                    <dl class="compra-ficha">
+                        <div th:if="${administracion}"><dt>Cliente</dt><dd th:text="${pedido.cliente + ' · ' + pedido.correo}">Cliente</dd></div>
+                        <div><dt>Fecha del pedido</dt><dd th:text="${#temporals.format(pedido.creadoEn, 'dd/MM/yyyy HH:mm')}">Fecha</dd></div>
+                        <div th:if="${pedido.confirmadoEn}"><dt>Fecha de compra</dt>
+                            <dd th:text="${#temporals.format(pedido.confirmadoEn, 'dd/MM/yyyy HH:mm')}">Fecha</dd></div>
+                        <div><dt>Entrega digital</dt>
+                            <dd th:text="${pedido.licenciasEntregadas > 0 ? pedido.licenciasEntregadas + ' códigos entregados' : 'Sin códigos entregados'}"></dd></div>
+                    </dl>
+                    <h3>Pagos</h3>
+                    <p th:if="${#lists.isEmpty(pedido.pagos)}">Aún no se ha registrado un pago.</p>
+                    <ul class="compra-intentos">
+                        <li th:each="pago : ${pedido.pagos}">
+                            <span th:replace="~{pedidos/fragmentos :: estado(${pago.estado})}"></span>
+                            <strong th:text="${'S/ ' + #numbers.formatDecimal(pago.importe, 1, 2)}">S/ 0.00</strong>
+                            <span class="compra-meta" th:text="${pago.metodo + ' · ' + #temporals.format(pago.procesadoEn, 'dd/MM/yyyy HH:mm')}"></span>
+                            <span class="compra-meta pago-referencia">Referencia del pago
+                                <span th:text="${pago.referencia}">GH</span>
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+        <div class="hero-actions compra-acciones" th:unless="${administracion}">
+            <a class="store-button btn" th:if="${pedido.estado.name() == 'CONFIRMADO'}" th:href="@{/biblioteca}">Mi biblioteca</a>
+            <a class="store-button btn" th:if="${pedido.estado.name() == 'PENDIENTE' or pedido.estado.name() == 'RECHAZADO'}"
+                th:href="@{/pedidos/{id}/pago(id=${pedido.id})}">Continuar al pago</a>
+            <a class="store-button store-button--secondary btn" th:href="@{/pedidos}">Mis pedidos</a>
+        </div>
+    </main>
+    <footer th:replace="~{layout/layout :: footer}"></footer>
+</body>
+</html>

@@ -1,215 +1,129 @@
 package com.proyecto.tienda.service;
 
-import com.proyecto.tienda.exception.RecursoNoEncontradoException;
-
 import com.proyecto.tienda.dto.CarritoItemDTO;
+import com.proyecto.tienda.dto.CarritoResumen;
+import com.proyecto.tienda.exception.RecursoNoEncontradoException;
 import com.proyecto.tienda.model.Juego;
 import com.proyecto.tienda.repository.JuegoRepository;
-
 import jakarta.servlet.http.HttpSession;
-
-import org.springframework.stereotype.Service;
-
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import org.springframework.stereotype.Service;
+import org.springframework.web.util.WebUtils;
 
 @Service
 public class CarritoService {
-
     private static final String CARRITO_SESSION = "CARRITO";
+    private final JuegoRepository juegos;
 
-    private final JuegoRepository juegoRepository;
-
-    public CarritoService(JuegoRepository juegoRepository) {
-        this.juegoRepository = juegoRepository;
+    public CarritoService(JuegoRepository juegos) {
+        this.juegos = juegos;
     }
 
-    /**
-     * Obtiene el carrito almacenado en sesión.
-     *
-     * Estructura:
-     * ID del juego -> cantidad
-     */
-    @SuppressWarnings("unchecked")
-    private Map<Long, Integer> obtenerCarrito(HttpSession session) {
-
-        Map<Long, Integer> carrito = (Map<Long, Integer>) session.getAttribute(CARRITO_SESSION);
-
-        if (carrito == null) {
-            carrito = new LinkedHashMap<>();
-            session.setAttribute(CARRITO_SESSION, carrito);
-        }
-
-        return carrito;
+    public void agregar(Long id, HttpSession session) {
+        sumarUnidad(id, session, false);
     }
 
-    /**
-     * Agrega un juego al carrito.
-     */
-    public void agregar(Long juegoId, HttpSession session) {
-
-        Juego juego = juegoRepository.findById(juegoId)
-                .orElseThrow(() -> new RecursoNoEncontradoException("El juego solicitado no existe."));
-
-        if (juego.getStock() == null || juego.getStock() <= 0) {
-            throw new IllegalStateException(
-                    "El juego no tiene stock disponible.");
-        }
-
-        Map<Long, Integer> carrito = obtenerCarrito(session);
-
-        int cantidadActual = carrito.getOrDefault(juegoId, 0);
-
-        if (cantidadActual >= juego.getStock()) {
-            throw new IllegalStateException(
-                    "No puedes agregar más unidades. Stock disponible: "
-                            + juego.getStock());
-        }
-
-        carrito.put(juegoId, cantidadActual + 1);
-
-        session.setAttribute(CARRITO_SESSION, carrito);
+    public void aumentar(Long id, HttpSession session) {
+        sumarUnidad(id, session, true);
     }
 
-    /**
-     * Aumenta la cantidad de un juego.
-     */
-    public void aumentar(Long juegoId, HttpSession session) {
+    private void sumarUnidad(Long id, HttpSession session, boolean soloExistente) {
+        synchronized (WebUtils.getSessionMutex(session)) {
+            var carrito = copiarCarrito(session);
+            int cantidad = carrito.getOrDefault(id, 0);
+            if (soloExistente && cantidad == 0) return;
 
-        Juego juego = juegoRepository.findById(juegoId)
-                .orElseThrow(() -> new RecursoNoEncontradoException("El juego solicitado no existe."));
-
-        Map<Long, Integer> carrito = obtenerCarrito(session);
-
-        if (!carrito.containsKey(juegoId)) {
-            return;
-        }
-
-        int cantidadActual = carrito.get(juegoId);
-
-        if (cantidadActual >= juego.getStock()) {
-            throw new IllegalStateException(
-                    "No puedes agregar más unidades. Stock disponible: "
-                            + juego.getStock());
-        }
-
-        carrito.put(juegoId, cantidadActual + 1);
-
-        session.setAttribute(CARRITO_SESSION, carrito);
-    }
-
-    /**
-     * Disminuye la cantidad de un juego.
-     */
-    public void disminuir(Long juegoId, HttpSession session) {
-
-        Map<Long, Integer> carrito = obtenerCarrito(session);
-
-        if (!carrito.containsKey(juegoId)) {
-            return;
-        }
-
-        int cantidadActual = carrito.get(juegoId);
-
-        if (cantidadActual <= 1) {
-            carrito.remove(juegoId);
-        } else {
-            carrito.put(juegoId, cantidadActual - 1);
-        }
-
-        session.setAttribute(CARRITO_SESSION, carrito);
-    }
-
-    /**
-     * Elimina completamente un juego del carrito.
-     */
-    public void eliminar(Long juegoId, HttpSession session) {
-
-        Map<Long, Integer> carrito = obtenerCarrito(session);
-
-        carrito.remove(juegoId);
-
-        session.setAttribute(CARRITO_SESSION, carrito);
-    }
-
-    /**
-     * Vacía completamente el carrito.
-     */
-    public void vaciar(HttpSession session) {
-
-        session.removeAttribute(CARRITO_SESSION);
-    }
-
-    /**
-     * Obtiene los productos completos del carrito.
-     */
-    public List<CarritoItemDTO> obtenerItems(HttpSession session) {
-
-        Map<Long, Integer> carrito = obtenerCarrito(session);
-
-        List<CarritoItemDTO> items = new ArrayList<>();
-
-        for (Map.Entry<Long, Integer> entry : carrito.entrySet()) {
-
-            Long juegoId = entry.getKey();
-            Integer cantidad = entry.getValue();
-
-            Juego juego = juegoRepository.findById(juegoId)
-                    .orElse(null);
-
-            // Si el juego fue eliminado de la BD,
-            // lo quitamos del carrito.
-            if (juego == null) {
-                continue;
+            var juego = juegos.findById(id)
+                    .orElseThrow(() -> new RecursoNoEncontradoException("El juego solicitado no existe."));
+            int stock = stockDisponible(juego);
+            if (stock == 0) throw new IllegalStateException("El juego no tiene stock disponible.");
+            if (cantidad >= stock) {
+                throw new IllegalStateException("El stock disponible es de " + stock + " unidades.");
             }
 
-            items.add(new CarritoItemDTO(
-                    juego.getId(),
-                    juego.getTitulo(),
-                    juego.getImagenUrl(),
-                    juego.getPrecio(),
-                    cantidad,
-                    juego.getStock()));
+            carrito.put(id, cantidad + 1);
+            guardar(session, carrito);
         }
-
-        return items;
     }
 
-    /**
-     * Calcula el total del carrito.
-     */
-    public BigDecimal calcularTotal(HttpSession session) {
-
-        return obtenerItems(session)
-                .stream()
-                .map(CarritoItemDTO::getSubtotal)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-    }
-    
-    public int obtenerCantidadTotal(HttpSession session) {
-
-        return obtenerCarrito(session)
-                .values()
-                .stream()
-                .mapToInt(Integer::intValue)
-                .sum();
+    public void disminuir(Long id, HttpSession session) {
+        synchronized (WebUtils.getSessionMutex(session)) {
+            var carrito = copiarCarrito(session);
+            carrito.computeIfPresent(id, (juego, cantidad) -> cantidad > 1 ? cantidad - 1 : null);
+            guardar(session, carrito);
+        }
     }
 
-    /**
-     * Obtiene la cantidad de productos diferentes.
-     *
-     * Ejemplo:
-     *
-     * GTA V -> 2
-     * FIFA -> 1
-     *
-     * Resultado -> 2 productos.
-     */
-    public int obtenerCantidadProductos(HttpSession session) {
+    public void eliminar(Long id, HttpSession session) {
+        synchronized (WebUtils.getSessionMutex(session)) {
+            var carrito = copiarCarrito(session);
+            carrito.remove(id);
+            guardar(session, carrito);
+        }
+    }
 
-        return obtenerCarrito(session).size();
+    public void vaciar(HttpSession session) {
+        synchronized (WebUtils.getSessionMutex(session)) {
+            session.removeAttribute(CARRITO_SESSION);
+        }
+    }
+
+    public Map<Long, Integer> cantidades(HttpSession session) {
+        if (session == null) return Map.of();
+        synchronized (WebUtils.getSessionMutex(session)) {
+            return Map.copyOf(copiarCarrito(session));
+        }
+    }
+
+    public CarritoResumen resumen(HttpSession session) {
+        if (session == null) return CarritoResumen.VACIO;
+        synchronized (WebUtils.getSessionMutex(session)) {
+            var carrito = copiarCarrito(session);
+            if (carrito.isEmpty()) return CarritoResumen.VACIO;
+
+            var juegosPorId = juegos.findAllById(carrito.keySet()).stream()
+                    .collect(Collectors.toMap(Juego::getId, Function.identity()));
+            var depurado = new LinkedHashMap<Long, Integer>();
+            var items = new ArrayList<CarritoItemDTO>();
+            var total = BigDecimal.ZERO;
+            int unidades = 0;
+            for (var entrada : carrito.entrySet()) {
+                var juego = juegosPorId.get(entrada.getKey());
+                int cantidad = juego == null ? 0 : Math.min(entrada.getValue(), stockDisponible(juego));
+                if (cantidad <= 0) continue;
+
+                depurado.put(juego.getId(), cantidad);
+                var item = new CarritoItemDTO(juego.getId(), juego.getTitulo(), juego.getImagenUrl(), juego.getPrecio(),
+                        cantidad, stockDisponible(juego));
+                items.add(item);
+                total = total.add(item.getSubtotal());
+                unidades += cantidad;
+            }
+
+            boolean ajustado = !carrito.equals(depurado);
+            if (ajustado) guardar(session, depurado);
+            return new CarritoResumen(List.copyOf(items), total, unidades, ajustado);
+        }
+    }
+
+    private int stockDisponible(Juego juego) {
+        return juego.getStock() == null ? 0 : Math.max(0, juego.getStock());
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<Long, Integer> copiarCarrito(HttpSession session) {
+        var carrito = (Map<Long, Integer>) session.getAttribute(CARRITO_SESSION);
+        return carrito == null ? new LinkedHashMap<>() : new LinkedHashMap<>(carrito);
+    }
+
+    private void guardar(HttpSession session, Map<Long, Integer> carrito) {
+        if (carrito.isEmpty()) session.removeAttribute(CARRITO_SESSION);
+        else session.setAttribute(CARRITO_SESSION, carrito);
     }
 }

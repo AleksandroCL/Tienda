@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/layout :: head('Mi biblioteca — GAME HUB')}"></head>
+<body class="storefront">
+    <nav th:replace="~{layout/layout :: navbar}"></nav>
+    <main class="store-container support-page compra-page">
+        <header class="support-page-header">
+            <h1>Mi <span>biblioteca.</span></h1>
+            <p>Encuentra los videojuegos que adquiriste y sus códigos digitales.</p>
+        </header>
+        <div th:if="${pagina.empty}" class="store-empty">
+            <h2>No hay juegos en esta página</h2>
+            <a class="store-button btn" th:href="@{/pedidos}">Mis pedidos</a>
+        </div>
+        <div th:unless="${pagina.empty}" class="catalogo-grid d-grid">
+            <article th:each="licencia : ${pagina.content}" class="game-card store-card card">
+                <div class="game-card-media">
+                    <img th:src="${#strings.isEmpty(licencia.imagenUrl)} ? @{/img/placeholder-juego.svg} : ${licencia.imagenUrl}"
+                        th:data-fallback="@{/img/placeholder-juego.svg}" width="450" height="600" loading="lazy" alt="">
+                    <span class="stock-badge">Entregado</span>
+                </div>
+                <div class="game-card-body">
+                    <h2 class="game-card-title" th:text="${licencia.titulo}">Videojuego</h2>
+                    <p class="game-card-plataformas" th:text="${licencia.plataformas}">PC</p>
+                    <p class="compra-meta pedido-numero">Pedido N.° <span th:text="${licencia.numeroPedido}">GH</span>
+                        <time th:datetime="${#temporals.format(licencia.adquiridoEn, 'yyyy-MM-dd')}"
+                            th:text="${#temporals.format(licencia.adquiridoEn, 'dd/MM/yyyy')}">Fecha</time>
+                    </p>
+                    <div class="licencia-control" th:data-codigo-url="@{/biblioteca/{id}/codigo(id=${licencia.id})}">
+                        <span class="compra-meta">Código digital</span>
+                        <button type="button" class="licencia-codigo" data-revelar aria-pressed="false" aria-label="Mostrar código">
+                            ••••-••••-••••-••••
+                        </button>
+                        <button type="button" class="btn-edit btn" data-copiar hidden>Copiar código</button>
+                        <span class="compra-meta" data-licencia-estado role="status"></span>
+                    </div>
+                </div>
+            </article>
+        </div>
+        <nav th:replace="~{pedidos/fragmentos :: paginar(${pagina}, '/biblioteca', null, null, null, null)}"></nav>
+    </main>
+    <footer th:replace="~{layout/layout :: footer}"></footer>
+    <script th:src="@{/js/compra.js}" defer></script>
+</body>
+</html>

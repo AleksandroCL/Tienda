@@ -1,6 +1,8 @@
 package com.proyecto.tienda.repository;
 
 import com.proyecto.tienda.model.Juego;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
 import com.proyecto.tienda.dto.InventarioResumen;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.domain.Page;
@@ -11,9 +13,26 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Collection;
+import java.util.Optional;
 
 @Repository
 public interface JuegoRepository extends JpaRepository<Juego, Long> {
+
+        @Lock(LockModeType.PESSIMISTIC_WRITE)
+        List<Juego> findByTituloInOrderById(Collection<String> titulos);
+
+        @Lock(LockModeType.PESSIMISTIC_WRITE)
+        @Query("SELECT j FROM Juego j WHERE j.id IN :ids ORDER BY j.id")
+        List<Juego> bloquearPorIds(@Param("ids") Collection<Long> ids);
+
+        @EntityGraph(attributePaths = {"categorias", "plataformas"})
+        @Query("SELECT j FROM Juego j WHERE j.id = :id")
+        Optional<Juego> buscarDetalle(@Param("id") Long id);
+
+        @EntityGraph(attributePaths = {"categorias", "plataformas"})
+        @Query("SELECT j FROM Juego j WHERE j.id IN :ids")
+        List<Juego> buscarConAsociaciones(@Param("ids") Collection<Long> ids);
 
         // Consulta personalizada para filtrar (búsqueda + categoría + plataforma),
         // ahora paginada. Se especifica countQuery aparte porque el DISTINCT + JOIN

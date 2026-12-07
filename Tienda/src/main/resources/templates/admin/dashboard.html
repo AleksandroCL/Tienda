@@ -24,6 +24,7 @@
                 <a th:href="@{/admin/categorias}">Categorías <span aria-hidden="true">↗</span></a>
                 <a th:href="@{/admin/plataformas}">Plataformas <span aria-hidden="true">↗</span></a>
                 <a th:href="@{/juegos}">Ver catálogo <span aria-hidden="true">↗</span></a>
+                <a th:href="@{/admin/pedidos}">Pedidos <span aria-hidden="true">↗</span></a>
                 <a th:href="@{/admin/soporte}">Consultas de ayuda <span aria-hidden="true">↗</span></a>
             </div>
         </section>
@@ -60,6 +61,90 @@
                     <strong th:text="${resumen.totalPlataformas}">0</strong><span class="stat-link">Gestionar
                         plataformas</span>
                 </a>
+            </div>
+        </section>
+
+        <section class="ventas-panel" aria-labelledby="ventas-titulo">
+            <div class="dashboard-section-title">
+                <h2 id="ventas-titulo">Ventas</h2>
+                <a class="dashboard-section-link" th:href="@{/admin/pedidos}">Ver pedidos</a>
+            </div>
+            <div class="dashboard-stats">
+                <div class="dashboard-stat">
+                    <span class="stat-label">Total acumulado</span>
+                    <strong th:text="${'S/ ' + #numbers.formatDecimal(ventas.total, 1, 2)}">S/ 0.00</strong>
+                </div>
+                <div class="dashboard-stat">
+                    <span class="stat-label">Ventas del día</span>
+                    <strong th:text="${'S/ ' + #numbers.formatDecimal(ventas.hoy, 1, 2)}">S/ 0.00</strong>
+                </div>
+                <div class="dashboard-stat">
+                    <span class="stat-label">Ventas del mes</span>
+                    <strong th:text="${'S/ ' + #numbers.formatDecimal(ventas.mes, 1, 2)}">S/ 0.00</strong>
+                </div>
+                <div class="dashboard-stat">
+                    <span class="stat-label">Importe promedio</span>
+                    <strong th:text="${'S/ ' + #numbers.formatDecimal(ventas.promedio, 1, 2)}">S/ 0.00</strong>
+                </div>
+                <div class="dashboard-stat">
+                    <span class="stat-label">Pedidos confirmados</span>
+                    <strong th:text="${ventas.confirmados}">0</strong>
+                </div>
+                <div class="dashboard-stat">
+                    <span class="stat-label">Pedidos pendientes</span>
+                    <strong th:text="${ventas.pendientes}">0</strong>
+                </div>
+                <div class="dashboard-stat">
+                    <span class="stat-label">Pagos rechazados</span>
+                    <strong th:text="${ventas.pagosRechazados}">0</strong>
+                </div>
+                <div class="dashboard-stat">
+                    <span class="stat-label">Unidades vendidas</span>
+                    <strong th:text="${ventas.unidades}">0</strong>
+                </div>
+            </div>
+            <div class="dashboard-workspace">
+                <section class="dashboard-panel" aria-labelledby="mas-vendidos-titulo">
+                    <div class="dashboard-panel-heading"><h2 id="mas-vendidos-titulo">Juegos más vendidos</h2></div>
+                    <div class="compra-panel">
+                        <p th:if="${#lists.isEmpty(masVendidos)}">Aún no hay unidades vendidas.</p>
+                        <dl class="compra-ficha" th:unless="${#lists.isEmpty(masVendidos)}">
+                            <div th:each="juego : ${masVendidos}">
+                                <dt th:text="${juego.titulo}">Videojuego</dt>
+                                <dd><span th:text="${juego.unidades + ' unidades'}">0 unidades</span>
+                                    <meter class="ventas-medidor" min="0" th:max="${masVendidos[0].unidades}"
+                                        th:value="${juego.unidades}" th:attr="aria-label=${juego.titulo}"></meter>
+                                </dd>
+                            </div>
+                        </dl>
+                    </div>
+                </section>
+                <section class="dashboard-panel ventas-pedidos" aria-labelledby="ultimos-pedidos-titulo">
+                    <div class="dashboard-panel-heading"><h2 id="ultimos-pedidos-titulo">Últimos pedidos</h2></div>
+                    <div class="compra-panel">
+                        <p th:if="${#lists.isEmpty(ultimosPedidos)}">Aún no se han registrado pedidos.</p>
+                        <div class="table-responsive" role="region" tabindex="0" aria-label="Últimos pedidos"
+                            th:unless="${#lists.isEmpty(ultimosPedidos)}">
+                            <table class="admin-table table" role="table">
+                                <thead role="rowgroup"><tr role="row">
+                                    <th scope="col" role="columnheader">Pedido N.°</th><th scope="col" role="columnheader">Cliente</th>
+                                    <th scope="col" role="columnheader">Total</th><th scope="col" role="columnheader">Estado</th>
+                                </tr></thead>
+                                <tbody role="rowgroup"><tr th:each="pedido : ${ultimosPedidos}" role="row">
+                                    <td role="cell" data-label="Pedido N.°">
+                                        <a th:href="@{/admin/pedidos/{id}(id=${pedido.id})}"
+                                            th:attr="aria-label=${'Ver pedido ' + pedido.numero},title=${pedido.numero}"
+                                            th:text="${#strings.length(pedido.numero) > 11 ? #strings.substring(pedido.numero, 0, 11) + '…' : pedido.numero}">GH</a>
+                                    </td>
+                                    <td role="cell" data-label="Cliente" th:text="${pedido.cliente}"></td>
+                                    <td role="cell" class="venta-importe" data-label="Total"
+                                        th:text="${'S/ ' + #numbers.formatDecimal(pedido.total, 1, 2)}"></td>
+                                    <td role="cell" data-label="Estado"><span th:replace="~{pedidos/fragmentos :: estado(${pedido.estado})}"></span></td>
+                                </tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
             </div>
         </section>
 
@@ -154,7 +239,7 @@
                 </div>
                 <a th:href="@{/juegos}" class="dashboard-section-link">Ver todos <span aria-hidden="true">↗</span></a>
             </div>
-            <table class="dashboard-table" th:if="${not #lists.isEmpty(resumen.ultimosJuegos)}" role="table">
+            <table class="dashboard-table table" th:if="${not #lists.isEmpty(resumen.ultimosJuegos)}" role="table">
                 <caption class="visually-hidden">Últimos juegos registrados, del más reciente al más antiguo</caption>
                 <thead>
                     <tr>
@@ -196,7 +281,7 @@
             <div class="dashboard-empty recent-empty" th:if="${#lists.isEmpty(resumen.ultimosJuegos)}">
                 <h3>Aún no has añadido juegos</h3>
                 <p>Tu catálogo y sus últimos registros aparecerán aquí.</p>
-                <a th:href="@{/juegos/nuevo}" class="store-button"><span aria-hidden="true">+</span> Agregar primer
+                <a th:href="@{/juegos/nuevo}" class="store-button btn"><span aria-hidden="true">+</span> Agregar primer
                     juego</a>
             </div>
         </section>

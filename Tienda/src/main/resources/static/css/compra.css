@@ -1,0 +1,270 @@
+.site-user-menu {
+    position: relative;
+}
+
+.site-user-menu > summary {
+    cursor: pointer;
+    list-style: none;
+}
+
+.site-user-menu > summary::-webkit-details-marker {
+    display: none;
+}
+
+.site-user-menu .cuenta-enlaces {
+    position: absolute;
+    inset: calc(100% + 12px) 0 auto auto;
+    display: grid;
+    min-width: 145px;
+    padding: 6px;
+    border: 1px solid var(--border-indigo);
+    border-radius: 8px;
+    background: var(--color-indigo);
+}
+
+.cuenta-enlaces a {
+    padding: 9px;
+    color: var(--color-surface);
+    font-size: .8rem;
+    text-decoration: none;
+}
+
+.cuenta-enlaces a:hover {
+    background: var(--surface-indigo-raised);
+}
+
+.compra-columnas {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 22px;
+    align-items: start;
+}
+
+.compra-panel {
+    padding: 24px;
+}
+
+.compra-page > .compra-confirmacion {
+    margin: 0 0 20px;
+}
+
+.pedido-numero {
+    overflow-wrap: anywhere;
+}
+
+.pedido-numero time,
+.pago-referencia > span {
+    display: block;
+    margin-top: 4px;
+}
+
+.pago-referencia {
+    margin-top: 8px;
+}
+
+.compra-meta {
+    display: block;
+    margin-top: 4px;
+    color: var(--text-muted);
+    overflow-wrap: anywhere;
+    font-size: .8rem;
+}
+
+.compra-total {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 20px 0 0;
+}
+
+.compra-acciones {
+    margin-top: 24px;
+}
+
+.compra-ficha {
+    display: grid;
+    gap: 12px;
+    margin: 0 0 18px;
+}
+
+.compra-ficha dd {
+    margin: 4px 0 0;
+    overflow-wrap: anywhere;
+}
+
+.compra-intentos {
+    display: grid;
+    gap: 16px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.tarjeta-prueba {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 12px 0 16px;
+    padding: 14px;
+    border: 1px solid var(--border-soft);
+    border-radius: 8px;
+    background: var(--bg-panel-2);
+    cursor: pointer;
+}
+
+.tarjeta-prueba:has(:checked) {
+    border-color: var(--color-violet);
+}
+
+.tarjeta-prueba .form-check-input {
+    accent-color: var(--color-violet);
+}
+
+.tarjeta-datos {
+    min-width: 0;
+}
+
+.tarjeta-numero {
+    display: block;
+    margin-top: 8px;
+    font-variant-numeric: tabular-nums;
+}
+
+.pedidos-filtros {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+    margin-bottom: 20px;
+}
+
+.licencia-control {
+    display: grid;
+    gap: 6px;
+}
+
+.licencia-codigo {
+    padding: 8px 6px;
+    border: 1px solid var(--border-soft);
+    border-radius: 6px;
+    background: var(--bg-panel-2);
+    color: var(--color-indigo);
+    font: inherit;
+    font-size: .78rem;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.licencia-control [hidden] {
+    display: none;
+}
+
+.ventas-panel {
+    margin-top: 26px;
+}
+
+.ventas-panel .dashboard-stat strong {
+    overflow-wrap: anywhere;
+}
+
+.ventas-pedidos .compra-panel {
+    padding-inline: clamp(12px, 2vw, 24px);
+}
+
+.ventas-pedidos .admin-table :is(th, td) {
+    padding-inline: clamp(6px, 1vw, 12px);
+}
+
+.ventas-pedidos .admin-table td {
+    overflow-wrap: anywhere;
+}
+
+.ventas-pedidos :is(a, .venta-importe) {
+    white-space: nowrap;
+}
+
+@media (max-width: 1120px) {
+    .ventas-panel .dashboard-workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 540px) {
+    .ventas-pedidos .admin-table,
+    .ventas-pedidos .admin-table tbody {
+        display: block;
+    }
+
+    .ventas-pedidos .admin-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .ventas-pedidos .admin-table tbody tr {
+        display: grid;
+        grid-template-columns: minmax(min-content, 1fr) minmax(0, 1fr);
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .ventas-pedidos .admin-table tbody tr + tr {
+        border-top: 1px solid var(--color-border);
+    }
+
+    .ventas-pedidos .admin-table td {
+        padding: 0;
+        border: 0;
+    }
+
+    .ventas-pedidos .admin-table td::before {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--text-muted);
+        font-size: .72rem;
+        content: attr(data-label);
+    }
+}
+
+@media (max-width: 1080px) {
+    .site-user-menu .cuenta-enlaces {
+        inset: auto auto calc(100% + 8px) 0;
+    }
+}
+
+@media (max-width: 850px) {
+    .compra-columnas {
+        grid-template-columns: 1fr;
+    }
+
+    .pedidos-filtros {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 500px) {
+    .pedidos-filtros {
+        grid-template-columns: 1fr;
+    }
+}
+
+.site-user-menu:not([open]) .cuenta-enlaces {
+    display: none;
+}
+
+.account-recovery {
+    display: inline-block;
+    margin-top: 10px;
+    color: var(--color-orange-text);
+    font-size: .78rem;
+}
+
+.ventas-medidor {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+}
+
+.ventas-medidor::-moz-meter-bar,
+.ventas-medidor::-webkit-meter-optimum-value {
+    background: var(--color-violet);
+}

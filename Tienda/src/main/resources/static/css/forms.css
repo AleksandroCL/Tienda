@@ -1,9 +1,48 @@
-/* Formularios de administración y acceso — GAME HUB. */
+/* Campos de formularios sobre superficies claras. */
+:is(.auth-input.form-control, .auth-input.form-select, .filter-field :is(input, select)) {
+    --field-ink: var(--color-indigo);
+    color-scheme: light;
+    color: var(--field-ink);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    /* Mantiene el fondo blanco aunque el navegador pinte el fondo de autocompletado. */
+    box-shadow: inset 0 0 0 1000px var(--color-surface), var(--field-focus-shadow, 0 0 0 0 transparent);
+
+    &::placeholder {
+        color: var(--color-muted);
+        opacity: 1;
+    }
+
+    &:focus {
+        --field-focus-shadow: 0 0 0 3px rgba(var(--rgb-violet), .16);
+        border-color: var(--color-violet);
+        outline: none;
+    }
+
+    &:not(:focus, :disabled):is(.is-valid, :where(.was-validated) :valid) {
+        border-color: var(--color-success);
+    }
+
+    &:not(:focus, :disabled):is(.is-invalid, [aria-invalid="true"], :where(.was-validated) :invalid) {
+        border-color: var(--color-error);
+    }
+
+    &:disabled {
+        --field-ink: var(--color-muted);
+    }
+
+    &:is(:autofill, :-webkit-autofill) {
+        -webkit-text-fill-color: var(--field-ink);
+        caret-color: var(--field-ink);
+    }
+}
+
+/* Formularios de administración y acceso. */
 :is(.management-page, .account-page) {
-    --form-panel: #17171d;
-    --form-border: #37343b;
-    --form-muted: #b0abb6;
-    color-scheme: dark;
+    --form-panel: var(--color-surface);
+    --form-border: var(--color-border);
+    --form-muted: var(--color-muted-ink);
+    color-scheme: light;
 }
 
 :is(.management-page, .account-page) .form-group {
@@ -13,7 +52,7 @@
 
 :is(.management-page, .account-page) .form-group label,
 .management-page .category-fieldset>legend {
-    color: #efedf2;
+    color: var(--color-indigo);
     font-size: .84rem;
     font-weight: 600;
     text-transform: none;
@@ -28,37 +67,13 @@
     min-height: 49px;
     margin: 0;
     padding: 13px 14px;
-    border: 1px solid #45414a;
     border-radius: 8px;
-    background: #101015;
-    color: #f7f4f8;
     font: 400 .9rem/1.5 var(--font-body);
     transition: border-color .18s, box-shadow .18s;
 }
 
-:is(.management-page, .account-page) .auth-input::placeholder {
-    color: #97909d;
-    opacity: 1;
-}
-
-:is(.management-page, .account-page) .auth-input:hover {
-    border-color: #73606a;
-}
-
-:is(.management-page, .account-page) .auth-input:focus {
-    border-color: #ff9b51;
-    outline: none;
-    box-shadow: 0 0 0 3px #ff8b3226;
-}
-
-:is(.management-page, .account-page) .auth-input[aria-invalid="true"] {
-    border-color: #ff9393;
-}
-
-:is(.management-page, .account-page) .auth-input:-webkit-autofill {
-    -webkit-text-fill-color: #f7f4f8;
-    -webkit-box-shadow: 0 0 0 1000px #1e1b20 inset;
-    caret-color: #fff;
+:is(.management-page, .account-page) .auth-input:where(:hover:not(:disabled)) {
+    border-color: var(--color-violet);
 }
 
 :is(.management-page, .account-page) .auth-btn {
@@ -68,22 +83,22 @@
     gap: 16px;
     min-height: 48px;
     padding: 13px 22px;
-    border: 1px solid #ffa45c;
+    border: 1px solid var(--color-border);
     border-radius: 8px;
-    background: #ff913d;
-    color: #261306;
+    background: var(--color-orange);
+    color: var(--color-action-ink);
     font: 700 .86rem/1.5 var(--font-body);
     letter-spacing: 0;
     transition: background .18s, box-shadow .18s;
 }
 
 :is(.management-page, .account-page) .auth-btn:hover {
-    background: #ffa45c;
-    box-shadow: 0 5px 18px #ff7a1a24;
+    background: var(--color-orange-hover);
+    box-shadow: 0 5px 18px color-mix(in srgb, var(--color-orange) 14.12%, transparent);
 }
 
 :is(.management-page, .account-page) :is(a, button):focus-visible {
-    outline: 2px solid #ffd4b0;
+    outline: 2px solid var(--color-violet);
     outline-offset: 4px;
 }
 
@@ -105,7 +120,7 @@
 
 .form-eyebrow {
     margin: 0 0 8px;
-    color: #ffa763;
+    color: var(--color-orange-text);
     font-size: .68rem;
     font-weight: 700;
     line-height: 1.6;
@@ -116,10 +131,10 @@
 .form-feedback {
     padding: 14px 16px;
     margin-bottom: 24px;
-    color: #ffd1d1;
-    border: 1px solid #8c515b;
+    color: var(--color-error-ink);
+    border: 1px solid var(--color-error);
     border-radius: 8px;
-    background: #352127;
+    background: var(--surface-error);
     font-size: .82rem;
     line-height: 1.7;
     overflow-wrap: anywhere;
@@ -134,25 +149,25 @@
 }
 
 .form-feedback:focus {
-    outline: 2px solid #ffb2b2;
+    outline: 2px solid var(--color-violet);
     outline-offset: 3px;
 }
 
 .form-notice {
     padding: 14px 16px;
     margin-bottom: 24px;
-    border: 1px solid #6a5b46;
+    border: 1px solid var(--color-warning);
     border-radius: 8px;
-    background: #2b261e;
-    color: #f5d7b2;
+    background: var(--surface-warning);
+    color: var(--color-warning-ink);
     font-size: .82rem;
     line-height: 1.7;
 }
 
 .form-notice--success {
-    border-color: #3b7160;
-    background: #172c26;
-    color: #b3e5cf;
+    border-color: var(--color-success);
+    background: var(--surface-success);
+    color: var(--color-success-ink);
 }
 
 /* Edición de juegos, categorías, plataformas y usuarios. */
@@ -167,19 +182,19 @@
 
 .management-main>.form-back {
     margin-bottom: 18px;
-    color: #bdb6c3;
+    color: var(--color-muted-ink);
 }
 
 .management-main>.form-back:hover {
-    color: #ffb57f;
+    color: var(--color-violet-hover);
 }
 
 .management-card {
     border: 1px solid var(--form-border);
-    border-top: 3px solid #ff913d;
+    border-top: 3px solid var(--color-border);
     border-radius: 14px;
     background: var(--form-panel);
-    box-shadow: 0 14px 45px #0003;
+    box-shadow: 0 14px 45px color-mix(in srgb, var(--color-indigo) 20.00%, transparent);
     overflow: hidden;
 }
 
@@ -189,7 +204,7 @@
     gap: 18px;
     padding: 28px 32px;
     border-bottom: 1px solid var(--form-border);
-    background: linear-gradient(120deg, #ff8b3210, transparent 80%);
+    background: linear-gradient(120deg, color-mix(in srgb, var(--color-orange) 6.27%, transparent), transparent 80%);
 }
 
 .management-mark {
@@ -198,9 +213,9 @@
     flex: 0 0 50px;
     height: 50px;
     border-radius: 12px;
-    background: #ff8b321a;
-    border: 1px solid #ff8b3259;
-    color: #ffa763;
+    background: color-mix(in srgb, var(--color-orange) 10.20%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-border) 34.90%, transparent);
+    color: var(--color-orange-text);
 }
 
 .management-heading h1 {
@@ -243,11 +258,11 @@
 
 .form-required-note>span,
 .required-mark {
-    color: #ffad70;
+    color: var(--color-orange-text);
 }
 
 .optional-mark {
-    color: #a9a1b0;
+    color: var(--color-muted-ink);
     font-size: .69rem;
     font-weight: 400;
     margin-left: 5px;
@@ -267,8 +282,8 @@
     width: 100%;
     margin-bottom: 21px;
     padding: 0 0 13px;
-    border-bottom: 1px solid #37313a;
-    color: #f4eef6;
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-indigo);
     font-size: .9rem;
     font-weight: 600;
 }
@@ -278,9 +293,9 @@
     place-items: center;
     width: 27px;
     height: 27px;
-    background: #ff8b321a;
+    background: color-mix(in srgb, var(--color-orange) 10.20%, transparent);
     border-radius: 6px;
-    color: #ffad70;
+    color: var(--color-orange-text);
     font-size: .67rem;
 }
 
@@ -310,7 +325,7 @@
 }
 
 .category-fieldset[aria-invalid="true"] .category-options {
-    border: 1px solid #ff9393;
+    border: 1px solid var(--color-error);
     border-radius: 8px;
     padding: 10px;
 }
@@ -332,27 +347,27 @@
     min-width: 0;
     min-height: 46px;
     padding: 10px 12px;
-    border: 1px solid #45414a;
+    border: 1px solid var(--color-border);
     border-radius: 8px;
-    background: #101015;
-    color: #ccc5d0;
+    background: var(--color-lavender);
+    color: var(--color-violet-hover);
     font-size: .8rem;
     line-height: 1.5;
     cursor: pointer;
 }
 
 .category-choice:hover {
-    border-color: #b8794d;
+    border-color: var(--color-violet);
 }
 
 .category-choice:has(input:checked) {
-    border-color: #ff9b51;
-    background: #ff8b3215;
-    color: #ffc394;
+    border-color: var(--color-violet);
+    background: color-mix(in srgb, var(--color-violet) 8.24%, transparent);
+    color: var(--color-violet-hover);
 }
 
 .category-choice:focus-within {
-    outline: 2px solid #ffd4b0;
+    outline: 2px solid var(--color-violet);
     outline-offset: 3px;
 }
 
@@ -360,7 +375,7 @@
     width: 17px;
     height: 17px;
     margin: 0;
-    accent-color: #ff913d;
+    accent-color: var(--color-violet);
     flex-shrink: 0;
 }
 
@@ -371,19 +386,19 @@
 .form-tip {
     margin: 8px 0 0;
     padding: 16px 18px;
-    border: 1px solid #6a4b35;
+    border: 1px solid var(--color-border);
     border-radius: 8px;
-    background: #ff8b320a;
+    background: color-mix(in srgb, var(--color-orange) 3.92%, transparent);
 }
 
 .form-tip strong {
-    color: #ffc18e;
+    color: var(--color-orange-text);
     font-size: .78rem;
 }
 
 .form-tip p {
     margin: 7px 0 0;
-    color: #bfb2b0;
+    color: var(--color-muted-ink);
     font-size: .76rem;
     line-height: 1.8;
 }
@@ -407,15 +422,15 @@
 .management-page .btn-cancel {
     min-width: 112px;
     padding: 13px 20px;
-    border: 1px solid #504752;
+    border: 1px solid var(--color-border);
     border-radius: 8px;
     background: transparent;
     font-size: .83rem;
 }
 
 .management-page .btn-cancel:hover {
-    background: #27232b;
-    border-color: #9f7b62;
+    background: var(--color-lavender);
+    border-color: var(--color-violet);
 }
 
 .management-page .form-actions>.auth-btn {
@@ -424,7 +439,7 @@
 
 /* Acceso y registro. */
 .account-page {
-    background: radial-gradient(ellipse at 15% 45%, #ff7a1a0c, transparent 55%), #0d0d12;
+    background: radial-gradient(ellipse at 15% 45%, color-mix(in srgb, var(--color-orange) 4.71%, transparent), transparent 55%), var(--color-background);
 }
 
 .account-topbar {
@@ -439,11 +454,11 @@
 
 .account-topbar .form-back {
     font-size: .77rem;
-    color: #bbb3c2;
+    color: var(--color-muted-ink);
 }
 
 .account-topbar .form-back:hover {
-    color: #ffb57f;
+    color: var(--color-violet-hover);
 }
 
 .account-shell {
@@ -455,7 +470,7 @@
     border: 1px solid var(--form-border);
     border-radius: 18px;
     background: var(--form-panel);
-    box-shadow: 0 20px 70px #0004;
+    box-shadow: 0 20px 70px color-mix(in srgb, var(--color-indigo) 26.67%, transparent);
     overflow: hidden;
 }
 
@@ -464,7 +479,7 @@
     display: flex;
     flex-direction: column;
     padding: 46px 42px 32px;
-    background: radial-gradient(ellipse at 40% 55%, #ff8b321c, transparent 65%), #1c1718;
+    background: radial-gradient(ellipse at 40% 55%, color-mix(in srgb, var(--color-orange) 10.98%, transparent), transparent 65%), var(--color-indigo);
     border-right: 1px solid var(--form-border);
     overflow: hidden;
 }
@@ -477,13 +492,13 @@
 }
 
 .account-intro h2>span {
-    color: #ffa45c;
+    color: var(--color-orange);
 }
 
 .account-intro>p:not(.form-eyebrow) {
     max-width: 320px;
     margin: 0;
-    color: #bdb0b4;
+    color: var(--muted-on-indigo);
     font-size: .84rem;
     line-height: 1.9;
 }
@@ -501,16 +516,16 @@
     position: relative;
     width: min(260px, 100%);
     transform: rotate(-9deg);
-    filter: drop-shadow(0 16px 12px #0004);
+    filter: drop-shadow(0 16px 12px color-mix(in srgb, var(--color-indigo) 26.67%, transparent));
 }
 
 .account-art-orbit {
     position: absolute;
     width: 210px;
     height: 210px;
-    border: 1px solid #ff8b3240;
+    border: 1px solid color-mix(in srgb, var(--color-border) 25.10%, transparent);
     border-radius: 50%;
-    box-shadow: 0 0 0 22px #ff8b3208, 0 0 0 44px #ff8b3205;
+    box-shadow: 0 0 0 22px color-mix(in srgb, var(--color-orange) 3.14%, transparent), 0 0 0 44px color-mix(in srgb, var(--color-orange) 1.96%, transparent);
 }
 
 .account-intro-note {
@@ -518,12 +533,12 @@
     align-items: center;
     gap: 10px;
     margin-top: 24px;
-    color: #cbb6ae;
+    color: var(--muted-on-indigo);
     font-size: .73rem;
 }
 
 .account-intro-note>span {
-    color: #ffa45c;
+    color: var(--color-orange);
 }
 
 .account-panel {
@@ -536,9 +551,9 @@
     grid-template-columns: 1fr 1fr;
     gap: 4px;
     padding: 4px;
-    border: 1px solid #39323e;
+    border: 1px solid var(--color-border);
     border-radius: 9px;
-    background: #101015;
+    background: var(--color-lavender);
     margin-bottom: 30px;
 }
 
@@ -552,18 +567,18 @@
     font-size: .76rem;
     font-weight: 600;
     text-decoration: none;
-    color: #b9b1c1;
+    color: var(--color-violet-hover);
     text-align: center;
 }
 
 .account-tabs>a[aria-current="page"] {
-    color: #ffd0ab;
-    background: #ff8b321a;
-    box-shadow: inset 0 0 0 1px #ff8b3259;
+    color: var(--color-surface);
+    background: var(--color-violet);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-violet) 34.90%, transparent);
 }
 
-.account-tabs>a:hover {
-    color: #fff;
+.account-tabs>a:hover:not([aria-current="page"]) {
+    color: var(--color-violet-hover);
 }
 
 .account-heading {
@@ -610,25 +625,25 @@
     border: 0;
     border-radius: 5px;
     background: transparent;
-    color: #ffc18e;
+    color: var(--color-orange-text);
     font: 600 .71rem var(--font-body);
     cursor: pointer;
 }
 
 .password-toggle:not([hidden]):hover {
-    background: #ff8b321a;
+    background: color-mix(in srgb, var(--color-orange) 10.20%, transparent);
 }
 
 .account-switch {
     margin: 23px 0 0;
     text-align: center;
-    color: #b4aaba;
+    color: var(--color-muted-ink);
     font-size: .76rem;
     line-height: 1.9;
 }
 
 .account-switch>a {
-    color: #ffb57f;
+    color: var(--color-orange-text);
     font-weight: 600;
     text-decoration: none;
 }
@@ -645,8 +660,8 @@
     min-height: 44px;
     padding-top: 12px;
     margin-top: 16px;
-    border-top: 1px solid #36303c;
-    color: #b4aaba;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-muted-ink);
     font-size: .72rem;
     text-decoration: none;
     text-align: center;
@@ -654,13 +669,13 @@
 }
 
 .account-help:hover {
-    color: #ffb57f;
+    color: var(--color-violet-hover);
 }
 
 .account-footer {
     width: 100%;
     padding: 23px;
-    color: #958b9d;
+    color: var(--color-muted-ink);
     font-size: .69rem;
     text-align: center;
 }

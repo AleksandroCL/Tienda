@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout/layout :: head('Nueva contraseña — GAME HUB')}"></head>
+<body class="account-page">
+    <header class="account-topbar">
+        <a th:href="@{/}" class="logo-link site-logo" aria-label="GAME HUB — Inicio"><span class="logo-game">GAME</span><span class="logo-hub">HUB</span></a>
+        <a th:href="@{/auth/login}" class="form-back">← Volver al inicio de sesión</a>
+    </header>
+    <main class="store-container management-main">
+        <section class="management-card card">
+            <div class="management-heading"><div><h1>Nueva contraseña</h1>
+                <p>Escribe una contraseña nueva para volver a acceder a tu cuenta.</p></div></div>
+            <form method="post" class="management-form" id="restablecerForm"
+                th:action="@{/auth/restablecer}" th:object="${cambio}">
+                <input type="hidden" name="token" id="tokenRecuperacion" th:value="*{token}">
+                <p class="form-feedback alert" th:if="${#fields.hasErrors('token')}" role="alert" th:errors="*{token}"></p>
+                <p class="form-notice alert" id="enlaceAusente" role="status" hidden>
+                    Abre este formulario desde el enlace del correo de recuperación.
+                </p>
+                <noscript><p class="form-notice alert">Activa JavaScript para abrir el enlace de recuperación.</p></noscript>
+                <div class="form-group">
+                    <label for="password">Nueva contraseña</label>
+                    <div class="password-control">
+                        <input type="password" id="password" name="password" class="auth-input form-control" required
+                            autocomplete="new-password" minlength="8" maxlength="72" aria-describedby="password-ayuda password-error"
+                            th:attr="aria-invalid=${#fields.hasErrors('password')}" th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+                        <button type="button" class="password-toggle" data-password-toggle aria-controls="password"
+                            aria-label="Mostrar contraseña" aria-pressed="false" hidden>Mostrar</button>
+                    </div>
+                    <p class="form-help" id="password-ayuda">Usa al menos 8 caracteres, una mayúscula, un número y un símbolo. Máximo 72 bytes UTF-8.</p>
+                    <span id="password-error" class="field-error invalid-feedback" th:errors="*{password}"></span>
+                </div>
+                <div class="form-group">
+                    <label for="confirmarPassword">Confirma la contraseña</label>
+                    <div class="password-control">
+                        <input type="password" id="confirmarPassword" name="confirmarPassword" class="auth-input form-control"
+                            required maxlength="72" autocomplete="new-password" aria-describedby="confirmar-error"
+                            th:attr="aria-invalid=${#fields.hasErrors('confirmarPassword')}"
+                            th:classappend="${#fields.hasErrors('confirmarPassword')} ? 'is-invalid'">
+                        <button type="button" class="password-toggle" data-password-toggle aria-controls="confirmarPassword"
+                            aria-label="Mostrar confirmación de contraseña" aria-pressed="false" hidden>Mostrar</button>
+                    </div>
+                    <span id="confirmar-error" class="field-error invalid-feedback" th:errors="*{confirmarPassword}"></span>
+                </div>
+                <button type="submit" class="auth-btn btn">Actualizar contraseña</button>
+                <p class="account-switch"><a th:href="@{/auth/recuperar}">Solicitar un enlace nuevo</a></p>
+            </form>
+        </section>
+    </main>
+    <script th:src="@{/js/login.js}" defer></script>
+    <script th:src="@{/js/recuperacion.js}" defer></script>
+</body>
+</html>
